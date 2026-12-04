@@ -168,7 +168,7 @@ icrnch      =  $304  ; 772(2) Pointeur vers la routine qui transforme le texte
                      ;        ... ASCII des mots-clés en jetons.
 iqplop      =  $306  ; 774(2) Vecteur vers la routine qui convertit les jetons
                      ;        ... d'un programme BASIC en texte ASCII.
-igone       =  $3008 ; 776(2) Vecteur vers la routine qui exécute le jeton
+igone       =  $308  ; 776(2) Vecteur vers la routine qui exécute le jeton
                      ;        ... suivant du programme BASIC.
 ieval       =  $30a  ; 778(2) Vecteur de la routine qui évalue une expression
                      ;        ... arithmétique à un seul terme.
@@ -280,25 +280,55 @@ irq         =  $ea31 ; 59953 irq entry point
 ;  `jsr $ffd2`. Lorsque des touches sont indiquées, `[]+[]` signifie une 
 ;  combinaison de touches.
 ;------------------------------------------------------------------------------
-bstop       =  $03   ;  03 [STOP],     [CTRL]-[C]
+; selection de couleur texte
+;------------------------------------------------------------------------------
+bblack      =  $90   ; 144 [CTRL]+[1]        Sélectionne le NOIR.
 bwhite      =  $05   ;  05 [CTRL]+[2], [CTRL]-[E], Sélectionne le blanc
+bred        =  $1c   ;  28 [CTRL]+[3]     Sélectionne le ROUGE
+bcyan       =  $9f   ; 159 [CTRL]+[4]        Sélectionne le CYAN.
+bmagenta    =  $9c   ; 156 [CTRL]+[5]        Sélectionne le MAGENTA.
+bgreen      =  $1e   ;  30 [CTRL]+[6]     Sélectionne le VERT.
+bblue       =  $1f   ;  31 [CTRL]+[7]     Sélectionne le BLEU.
+byellow     =  $9e   ; 158 [CTRL]+[8]        Sélectionne le JAUNE. 
+borange     =  $81   ; 129 [C=]+[1]       Sélectionne le ORANGE.
+bbrown      =  $95   ; 149 [C=]+[2]          Sélectionne le BRUN.
+bltred      =  $96   ; 150 [C=]+[3]          Sélectionne le ROSE.
+bdkgrey     =  $97   ; 151 [C=]+[4]          Sélectionne le GRIS FONCÉ.
+bmdgrey     =  $98   ; 152 [C=]+[5]          Sélectionne le GRIS MOYEN.
+bltgreen    =  $99   ; 153 [C=]+[6]          Sélectionne le VERT PÂLE.
+bltblue     =  $9a   ; 154 [C=]+[7]          Sélectionne le BLEU PÂLE.
+bltgrey     =  $9b   ; 155 [C=]+[8]          Sélectionne le GRIS PÂLE.
+;------------------------------------------------------------------------------
+; inverse video
+;------------------------------------------------------------------------------
+brevcol     =  $12   ;  18 [CTRL]+[9]     Vidéo Inversée Activée.
+brevoff     =  $92   ; 146 [CTRL]+[0]        Vidéo Inversée désactivée.
+;------------------------------------------------------------------------------
+; jeu de caractere
+;------------------------------------------------------------------------------
 block       =  $08   ;  08 Désactiver le changement de table de caractères 
                      ;     ...  avec [SHIFT]+[C=].     
 bunlock     =  $09   ;  09 Activer le changement de table de caractères 
                      ;     ...  avec [SHIFT]+[C=].
-bcarret     =  $0d   ;  11 [RETURN]
 btext       =  $0e   ;  14 CTRL]-[N] Sélectionner le jeu de caractères 
                      ;     ... majuscules/minuscules.
-bcrsdn      =  $11   ;  17 [CRS-D]        Déscend le curseur d'une ligne.
-brevcol     =  $12   ;  18 [CTRL]+[9]     Vidéo Inversée Activée.
-bhome       =  $13   ;  19 [HOME]         Curseur en début d'écran.
-bdelete     =  $14   ;  20 [DELETE]       Supprimer 1 caractère.
-bred        =  $1c   ;  28 [CTRL]+[3]     Sélectionne le ROUGE
-bcuright    =  $1d   ;  29 [CRS-R]        Déplace le curseur vers la DROITE.
-bgreen      =  $1e   ;  30 [CTRL]+[6]     Sélectionne le VERT.
-bblue       =  $1f   ;  31 [CTRL]+[7]     Sélectionne le BLEU.
-borange     =  $81   ; 129 [C=]+[1]       Sélectionne le ORANGE.
+bgraph      =  $8e   ; 142 Sélectionner le jeu majuscules + graphiques.
+;------------------------------------------------------------------------------
+; movement du curseur
+;------------------------------------------------------------------------------
+cursdn      =  $11   ;  17 [CRS-D]         Déscend le curseur d'une ligne.
+cursup      =  $91   ; 145 [SHIFT]+[CRS-D] Curseur 1 ligne vers le haut.
+cursri      =  $1d   ;  29 [CRS-R]         Déplace le curseur vers la DROITE.
+cursle      =  $9d   ; 157 [SHIFT]+[CRS-R] Déplace le curseur vers la GAUCHE.
+homekey     =  $13   ;  19 Code de la touche [HOME].
+clearkey    =  $93   ; 147 Code de la touche [CLEAR]. 
+delkey      =  $14   ;  20 Code de la touche [DELETE]. 
+inskey      =  $94   ; 148 Code de la touche [INSERT]. 
+return      =  $0d   ;  11 [RETURN]
+shreturn    =  $8d   ; 141 [SHIFT]+[RETURN].
+;------------------------------------------------------------------------------
 ; Clefs fonctions.
+;------------------------------------------------------------------------------
 f1key       =  $85   ; 133 Code de la touche [F1].
 f2key       =  $86   ; 134 Code de la touche [F2].
 f3key       =  $87   ; 135 Code de la touche [F3].
@@ -307,36 +337,12 @@ f5key       =  $89   ; 137 Code de la touche [F5].
 f6key       =  $8a   ; 138 Code de la touche [F6].
 f7key       =  $8b   ; 139 Code de la touche [F7].
 f8key       =  $8c   ; 140 Code de la touche [F8].
+;------------------------------------------------------------------------------
 ; Autres touches.
-dcurskey    =  $11   ;  17 Code de la touche curseur vers le bas.
-ucurskey    =  $91   ; 145 Code de la touche curseur vers le haut.
-rcurskey    =  $1d   ;  29 Code de la touche curseur vers la droite.
-lcurskey    =  $9d   ; 157 Code de la touche curseur vers la gauche.
+;------------------------------------------------------------------------------
 larrowkey   =  $5f   ;  95 Code de la touche flèche à gauche [<-].
 uarrowkey   =  $5e   ;  94 Code de la touche flèche vers le haut.
-homekey     =  $13   ;  19 Code de la touche [HOME].
-clearkey    =  $93   ; 147 Code de la touche [CLEAR]. 
-delkey      =  $14   ;  20 Code de la touche [DELETE]. 
-inskey      =  $94   ; 148 Code de la touche [INSERT]. 
-; 
-bcarret1    =  $8d   ; 141 [SHIFT]+[RETURN].
-bgraph      =  $8e   ; 142 Sélectionner le jeu majuscules + graphiques.
-bblack      =  $90   ; 144 [CTRL]+[1]        Sélectionne le NOIR.
-bcuup       =  $91   ; 145 [SHIFT]+[CRS-D]   Curseur 1 ligne vers le haut.
-brevoff     =  $92   ; 146 [CTRL]+[0]        Vidéo Inversée désactivée.
-bclear      =  $93   ; 147 [SHIFT]+[HOME]    CLEAR SCREEN.
-binsert     =  $94   ; 148 [SHIFT]+[DELETE]  INSERT a char.
-bbrown      =  $95   ; 149 [C=]+[2]          Sélectionne le BRUN.
-bltred      =  $96   ; 150 [C=]+[3]          Sélectionne le ROSE.
-bdkgrey     =  $97   ; 151 [C=]+[4]          Sélectionne le GRIS FONCÉ.
-bmdgrey     =  $98   ; 152 [C=]+[5]          Sélectionne le GRIS MOYEN.
-bltgreen    =  $99   ; 153 [C=]+[6]          Sélectionne le VERT PÂLE.
-bltblue     =  $9a   ; 154 [C=]+[7]          Sélectionne le BLEU PÂLE.
-bltgrey     =  $9b   ; 155 [C=]+[8]          Sélectionne le GRIS PÂLE.
-bmagenta    =  $9c   ; 156 [CTRL]+[5]        Sélectionne le MAGENTA.
-bculeft     =  $9d   ; 157 [SHIFT]+[CRS-R]   Déplace le curseur vers la GAUCHE.
-byellow     =  $9e   ; 158 [CTRL]+[8]        Sélectionne le JAUNE. 
-bcyan       =  $9f   ; 159 [CTRL]+[4]        Sélectionne le CYAN.
+bstop       =  $03   ;  03 [STOP],     [CTRL]-[C]
 bspace1     =  $a0   ; 169                   Espace.
 bspace2     =  $e0   ; 224                   Espace.
 ;+----+----------------------+-------------------------------------------------------------------------------------------------------+
@@ -498,7 +504,7 @@ slisten2=$edb9    ; Envoyer l'adresse secondaire LISTEN sur le bus série.
                   ; Sortie : Nil
                   ; Registres modifiés : Acc 
 ;------------------------------------------------------------------------------
-stalk2=$edb9      ; Envoyer l'adresse secondaire TALK sur le bus série.
+stalk2=$edc7      ; Envoyer l'adresse secondaire TALK sur le bus série.
                   ;-----------------------------------------------------------
                   ; Description:
                   ;  stalk2 envoie la commande LISTEN sur le bus série.

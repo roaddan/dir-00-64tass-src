@@ -164,16 +164,16 @@ all: 	$(SOURCENAME).d64	# To compile the source file and crate disk.
 #		$(FTPCRTCMD)	# ... le fichier de cartouche CRT résultant.
 #		$(VICE) $(AUTOSTART) $(TMPSEP06) & # pour charger vice avec arguments.
 # Chargement du disque programme
-#		$(U2PCMD1)
+		$(U2PCMD1)
 #		/usr/bin/curl -X 'PUT' 'http://ip200/v1/drives/a:mount?image=/Usb0/d-remote/d81/$(SOURCENAME).d81&type=d81&mode=readwrite' -H 'accept: application/json'
-#	   sleep 3
+	   sleep 3
 # Chargement du disque de données
-#		$(U2PCMD2)
+		$(U2PCMD2)
 #		/usr/bin/curl -X 'PUT' 'http://ip200/v1/drives/b:mount?image=/Usb0/d-remote/d81/datadisk.d81&type=d81&mode=readwrite' -H 'accept: application/json'
 #		sleep 3
 # Démarrage du programme.
 		$(U2PRUN)
-#		sleep 3
+		sleep 3
 #		/usr/bin/curl -X 'PUT' 'http://ip200/v1/runners:run_prg?file=/Usb0/d-remote/prg/$(SOURCENAME).prg' -H 'accept: application/json'
 # -----------------------------------------------------------------------------
 # Lorsqu'il est appelé avec « make ftp ».
