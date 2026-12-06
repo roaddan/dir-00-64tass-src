@@ -52,9 +52,9 @@ DISK8DIR=
 
 all: $(SOURCENAME).d64
 #	$(VICE) -8 $(UTILSDIR)$(SOURCENAME).d81 -keybuf "sys 40960\n" -autostartprgmode 0 $(SOURCENAME).prg 
-	$(VICE) $(V20MON) -autostartprgmode 1 $(SOURCENAME).d81:vic20-wedge
+#	$(VICE) $(V20MON) -autostartprgmode 1 $(SOURCENAME).d81:vic20-wedge
 #	$(VICE) $(V20MON) -autostart $(UTILSDIR)$(SOURCENAME).d81:$(SOURCENAME) 
-#	$(VICE) $(V20MON) -autostart $(SOURCENAME).d64:$(SOURCENAME) 
+	$(VICE) $(V20MON) -autostart $(SOURCENAME).d64:$(SOURCENAME) 
 #	$(VICE) $(V20MON) -autostart $(SOURCENAME).d64:fb
 
 $(SOURCENAME).d64: $(SOURCENAME).prg $(DEPENDANCES)

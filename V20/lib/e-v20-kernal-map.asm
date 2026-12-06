@@ -703,8 +703,8 @@ load    = $f542 ; Load device to RAM.
                 ;       ldy #$00
                 ;       jsr setlfs
                 ;       lda #$04
-                ;       ldx #l,name
-                ;       ldy #h,name
+                ;       ldx #<name
+                ;       ldy #>name
                 ;       jsr setnam
                 ;       lda #$00
                 ;       ldy #$20
