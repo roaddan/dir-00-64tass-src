@@ -1,9 +1,10 @@
 ;-----------------------------------------------------------
-Version        =     "20261205-000001" 
+Version        =     "20261205-000000" 
 ;-----------------------------------------------------------
                .include    "e-v20-bashead-ex.asm"
                .include    "l-v20-bashead-ex.asm"
                .include    "strings-en.asm"
+;               .include    "strings-fr.asm"
 ;-----------------------------------------------------------
 main           .block
                jsr   isloaded

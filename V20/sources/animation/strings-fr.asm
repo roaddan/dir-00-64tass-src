@@ -40,4 +40,4 @@ msg2           .byte $0d
                .byte $0d
                .text "       sys40960" 
                .byte 0
-cantag         =     $b303          ; Français
+cantag         =     $b302          ; Français
