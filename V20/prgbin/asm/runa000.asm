@@ -35,17 +35,17 @@ libmark        .null "Canada"
 ; Charge la librairie déja compiler en mémoire.
 ;------------------------------------------------------------------------------
 loadfile       .block
-               lda   #<msg
-               sta   $fb
-               lda   #>msg
-               sta   $fc
-               jsr   puts
-               lda   #<msg2
-               sta   $fb
-               lda   #>msg2
-               sta   $fc
-               jsr   puts
-doit           lda   #fnlen             ; Charge Acc. avec la longueur du nom.
+               lda   #<msg          ; Charge l'adresse du message LSB  
+               sta   $fb            ; ... dans zp1
+               lda   #>msg          ; ... et le MSB dans     
+               sta   $fc            ; ... zp1+1
+               jsr   puts           ; ... et l'affiche.
+               lda   #<msg2         ; Charge l'adresse du message 2 LSB  
+               sta   $fb            ; ... dans zp1
+               lda   #>msg2         ; ... et le MSB dans     
+               sta   $fc            ; ... zp1+1
+               jsr   puts           ; ... et l'affiche.
+doit           lda   #fnlen         ; Charge Acc. avec la longueur du nom.
                ldx   #<fname        ; Pointe $yyxx sur l'adresse de la chaine
                ldy   #>fname        ; ... du nom de fichier.
                jsr   $ffbd          ; Appel de : setnam.
