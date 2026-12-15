@@ -1,7 +1,7 @@
 
 ; 64tass Turbo Assembler Macro V1.59.3120 listing file
 ; 64tass -C -m -a -I /Users/Locals/CBM/00-usbkey32go/dir-00-64tass-src/V20/lib -i -L screenfmt.txt -o screenfmt.prg screenfmt.asm
-; Mon Dec 14 12:13:14 2026
+; Mon Dec 14 19:32:09 2026
 
 ;Offset	;Hex		;Source
 
@@ -728,493 +728,478 @@
 .1233			main
 .1233	08		            php
 .1234	48		            pha
-.1235	a9 07		            lda   #vjaune         ; Récupérer en immediat l'octet en paramètre.
-.1237	29 07		            and   #%00000111
-.1239	8d 6d bb	            sta   freevar
-.123c	ad 0f 90	            lda   vic15
-.123f	29 f8		            and   #%11111000
-.1241	0d 6d bb	            ora   freevar
-.1244	8d 0f 90	            sta   vic15
-.1247	68		            pla
-.1248	28		            plp
-.1249	08		            php
-.124a	48		            pha
-.124b	a9 01		            lda   #vblanc         ; Récupérer en immediat l'octet en paramètre.
-.124d	0a		            asl
-.124e	0a		            asl
-.124f	0a		            asl
-.1250	0a		            asl
-.1251	8d 6d bb	            sta   freevar
-.1254	ad 0f 90	            lda   vic15
-.1257	29 0f		            and   #%00001111
-.1259	0d 6d bb	            ora   freevar
-.125c	8d 0f 90	            sta   vic15
-.125f	68		            pla
-.1260	28		            plp
-.1261	08		            php
-.1262	48		            pha
-.1263	a9 00		            lda   #vnoir       ; Récupérer en immediat l'octet en paramètre.
-.1265	8d 86 02	            sta   kcol
-.1268	68		            pla
-.1269	28		            plp
-.126a	08		            php
-.126b	48		            pha
-.126c	a9 93		            lda   #147       ; Récupérer en immediat l'octet en paramètre.
-.126e	20 d2 ff	            jsr chrout
-.1271	68		            pla
-.1272	28		            plp
-.1273	60		               rts
+.1235	a9 69		            lda #(vbleu*16+(vblanc|8))
+.1237	8d 0f 90	            sta vic15
+.123a	a9 00		            lda #vnoir    ; Récupérer en immediat l'octet en paramètre.
+.123c	8d 86 02	            sta kcol
+.123f	a9 93		            lda #147
+.1241	20 d2 ff	            jsr $ffd2
+.1244	68		            pla
+.1245	28		            plp
+.1246	08		            php
+.1247	48		            pha
+.1248	a9 93		            lda   #147       ; Récupérer en immediat l'octet en paramètre.
+.124a	20 d2 ff	            jsr chrout
+.124d	68		            pla
+.124e	28		            plp
+.124f	08		            php
+.1250	48		            pha
+.1251	a9 41		            lda   #65       ; Récupérer en immediat l'octet en paramètre.
+.1253	20 d2 ff	            jsr chrout
+.1256	68		            pla
+.1257	28		            plp
+.1258	60		               rts
 
 ;******  Processing file: /Users/Locals/CBM/00-usbkey32go/dir-00-64tass-src/V20/lib/l-v20-push.asm
 
-.1274			pushall
-.1274	08		         php     ;s;rp,pcl,pch
-.1275	8d fd bf	         sta ra  ;sauve a
-.1278	68		         pla     ;s:pcl,pch
-.1279	8d fe bf	         sta rp  ;sauve rp
-.127c	68		         pla     ;s:pch
-.127d	8d f8 bf	         sta pc  ;sauve pcl
-.1280	68		         pla     ;s:
-.1281	8d f9 bf	         sta pc+1;sauve pch
-.1284	a5 fb		         lda $fb ;sauve fb
-.1286	48		         pha     ;s:fb
-.1287	a5 fc		         lda $fc ;sauve fc
-.1289	48		         pha     ;s:fc,fb
-.128a	a5 fd		         lda $fd ;sauve fd
-.128c	48		         pha     ;s:fd,fc,fb
-.128d	a5 fe		         lda $fe ;sauve fe
-.128f	48		         pha     ;s:fe,fd,fc,fb
-.1290	ad fe bf	         lda rp  ;sauve rp
-.1293	48		         pha     ;s:rp,fe,fd,fc,fb
-.1294	ad fd bf	         lda ra  ;sauve ra
-.1297	48		         pha     ;s:ra,rp,fe,fd,fc,fb
-.1298	8a		         txa     ;sauve rx
-.1299	48		         pha     ;s:rx,ra,rp,fe-fb
-.129a	98		         tya     ;sauve y
-.129b	48		         pha     ;s:ry,rx,ra,rp,fe-fb
-.129c	ad f9 bf	         lda pc+1;replace l'adresse
-.129f	48		         pha     ;s:pch,ry,rx,ra,...
-.12a0	ad f8 bf	         lda pc  ; de retour.
-.12a3	48		         pha     ;s:pcl,pch,ru,rx,ra,...
-.12a4	ad fe bf	         lda rp  ;place les flags
-.12a7	48		         pha     ; sur le stack.
-.12a8	ad fd bf	         lda ra  ;recupere ra
-.12ab	28		         plp     ;recupere les flags.
-.12ac	60		         rts
-.12ad			popall
-.12ad	08		         php     ;s:rp,pcl,pch,ry,rx,...
-.12ae	8d fd bf	         sta ra
-.12b1	68		         pla     ;s:pcl,pch,ry,rx,...
-.12b2	8d fe bf	         sta rp  ;s:pch,ry,rx,ra,rp,...
-.12b5	68		         pla
-.12b6	8d f8 bf	         sta pc  ;sauve pcl
-.12b9	68		         pla     ;s:ry,rx,ra,rp,fe...fb
-.12ba	8d f9 bf	         sta pc+1;sauve pch
-.12bd	68		         pla     ;s:rx,ra,rp,fe,fd,fc,fb
-.12be	a8		         tay     ;recupere ry
-.12bf	68		         pla     ;s:ra,rp,fe,fd,fc,fb
-.12c0	aa		         tax     ;recupere rx
-.12c1	68		         pla     ;s:rp,fe,fd,fc,fb
-.12c2	8d fd bf	         sta ra  ;recupere ra
-.12c5	68		         pla     ;s:fe,fd,fc,fb
-.12c6	8d fe bf	         sta rp  ;recupere les flags.
-.12c9	68		         pla     ;s:fd,fc,fb
-.12ca	85 fe		         sta $fe ;reccupere fe
-.12cc	68		         pla     ;s:fc,fb
-.12cd	85 fd		         sta $fd ;recupere fd
-.12cf	68		         pla     ;s:fb
-.12d0	85 fc		         sta $fc ;recupere fc
-.12d2	68		         pla     ;s:
-.12d3	85 fb		         sta $fb ;recupere fb
-.12d5	ad f9 bf	         lda pc+1;replaace l'adresse de
-.12d8	48		         pha     ;s:pch
-.12d9	ad f8 bf	         lda pc  ;retour sur la pile
-.12dc	48		         pha     ;s:pcl,pch
-.12dd	ad fe bf	         lda rp  ;recupere les flags
-.12e0	48		         pha     ;s:rp,pcl,pch
-.12e1	ad fd bf	         lda ra  ;recupere ra
-.12e4	28		         plp     ;s:pcl,pch
-.12e5	60		         rts
-.12e6			push
-.12e6			pushregs
-.12e6	08		         php     ;s;rp,pcl,pch
-.12e7	8d fd bf	         sta ra  ; -- sauve a
-.12ea	68		         pla     ;s:pcl,pch
-.12eb	8d fe bf	         sta rp  ; -- sauve rp
-.12ee	68		         pla     ;s:pch
-.12ef	8d f8 bf	         sta pc  ; -- sauve pcl
-.12f2	68		         pla     ;s:
-.12f3	8d f9 bf	         sta pc+1; -- sauve pch
-.12f6	ad fe bf	         lda rp  ; -- sauve rp
-.12f9	48		         pha     ;s:rp
-.12fa	ad fd bf	         lda ra  ; -- sauve ra
-.12fd	48		         pha     ;s:ra,rp
-.12fe	8a		         txa     ; -- tfr rx
-.12ff	48		         pha     ;s:rx,ra,rp
-.1300	98		         tya     ; -- tfr ry
-.1301	48		         pha     ;s:ry,rx,ra,rp
-.1302	ad f9 bf	         lda pc+1; -- replace l'adresse
-.1305	48		         pha     ;s:pch,ry,rx,ra,rp
-.1306	ad f8 bf	         lda pc  ; -- de retour.
-.1309	48		         pha     ;s:pcl,pch,ru,rx,ra,rp
-.130a	ad fe bf	         lda rp  ; -- place les flags
-.130d	48		         pha     ;    sur le stack.
-.130e	ad fd bf	         lda ra  ; -- recupere ra
-.1311	28		         plp     ; -- recupere flags.
-.1312	60		         rts     ;s:pcl,pch,ru,rx,ra,rp
-.1313			pop
-.1313			popregs
-.1313	08		         php
-.1314	8d fd bf	         sta ra
-.1317	68		         pla
-.1318	8d fe bf	         sta rp
-.131b	68		         pla     ;s:pch,ry,rx,ra,rp
-.131c	8d f8 bf	         sta pc  ; -- sauve pcl
-.131f	68		         pla     ;s:ry,rx,ra,rp
-.1320	8d f9 bf	         sta pc+1; -- sauve pch
-.1323	68		         pla     ;s:rx,ra,rp
-.1324	a8		         tay     ;recupere ry
-.1325	68		         pla     ;s:ra,rp
-.1326	aa		         tax     ;recupere rx
-.1327	68		         pla     ;s:rp
-.1328	8d fd bf	         sta ra  ;recupere ra
-.132b	68		         pla     ;s:
-.132c	8d fe bf	         sta rp  ;recupere les flags.
-.132f	ad f9 bf	         lda pc+1;replace l'adresse de
-.1332	48		         pha     ;s:pch
-.1333	ad f8 bf	         lda pc  ;retour sur la pile
-.1336	48		         pha     ;s:pcl,pch
-.1337	ad fe bf	         lda rp  ;recupere les flags
-.133a	48		         pha     ;s:rp,pcl,pch
-.133b	ad fd bf	         lda ra  ;recupere ra
-.133e	28		         plp     ;s:pcl,pch
-.133f	60		         rts
+.1259			pushall
+.1259	08		         php     ;s;rp,pcl,pch
+.125a	8d fd bf	         sta ra  ;sauve a
+.125d	68		         pla     ;s:pcl,pch
+.125e	8d fe bf	         sta rp  ;sauve rp
+.1261	68		         pla     ;s:pch
+.1262	8d f8 bf	         sta pc  ;sauve pcl
+.1265	68		         pla     ;s:
+.1266	8d f9 bf	         sta pc+1;sauve pch
+.1269	a5 fb		         lda $fb ;sauve fb
+.126b	48		         pha     ;s:fb
+.126c	a5 fc		         lda $fc ;sauve fc
+.126e	48		         pha     ;s:fc,fb
+.126f	a5 fd		         lda $fd ;sauve fd
+.1271	48		         pha     ;s:fd,fc,fb
+.1272	a5 fe		         lda $fe ;sauve fe
+.1274	48		         pha     ;s:fe,fd,fc,fb
+.1275	ad fe bf	         lda rp  ;sauve rp
+.1278	48		         pha     ;s:rp,fe,fd,fc,fb
+.1279	ad fd bf	         lda ra  ;sauve ra
+.127c	48		         pha     ;s:ra,rp,fe,fd,fc,fb
+.127d	8a		         txa     ;sauve rx
+.127e	48		         pha     ;s:rx,ra,rp,fe-fb
+.127f	98		         tya     ;sauve y
+.1280	48		         pha     ;s:ry,rx,ra,rp,fe-fb
+.1281	ad f9 bf	         lda pc+1;replace l'adresse
+.1284	48		         pha     ;s:pch,ry,rx,ra,...
+.1285	ad f8 bf	         lda pc  ; de retour.
+.1288	48		         pha     ;s:pcl,pch,ru,rx,ra,...
+.1289	ad fe bf	         lda rp  ;place les flags
+.128c	48		         pha     ; sur le stack.
+.128d	ad fd bf	         lda ra  ;recupere ra
+.1290	28		         plp     ;recupere les flags.
+.1291	60		         rts
+.1292			popall
+.1292	08		         php     ;s:rp,pcl,pch,ry,rx,...
+.1293	8d fd bf	         sta ra
+.1296	68		         pla     ;s:pcl,pch,ry,rx,...
+.1297	8d fe bf	         sta rp  ;s:pch,ry,rx,ra,rp,...
+.129a	68		         pla
+.129b	8d f8 bf	         sta pc  ;sauve pcl
+.129e	68		         pla     ;s:ry,rx,ra,rp,fe...fb
+.129f	8d f9 bf	         sta pc+1;sauve pch
+.12a2	68		         pla     ;s:rx,ra,rp,fe,fd,fc,fb
+.12a3	a8		         tay     ;recupere ry
+.12a4	68		         pla     ;s:ra,rp,fe,fd,fc,fb
+.12a5	aa		         tax     ;recupere rx
+.12a6	68		         pla     ;s:rp,fe,fd,fc,fb
+.12a7	8d fd bf	         sta ra  ;recupere ra
+.12aa	68		         pla     ;s:fe,fd,fc,fb
+.12ab	8d fe bf	         sta rp  ;recupere les flags.
+.12ae	68		         pla     ;s:fd,fc,fb
+.12af	85 fe		         sta $fe ;reccupere fe
+.12b1	68		         pla     ;s:fc,fb
+.12b2	85 fd		         sta $fd ;recupere fd
+.12b4	68		         pla     ;s:fb
+.12b5	85 fc		         sta $fc ;recupere fc
+.12b7	68		         pla     ;s:
+.12b8	85 fb		         sta $fb ;recupere fb
+.12ba	ad f9 bf	         lda pc+1;replaace l'adresse de
+.12bd	48		         pha     ;s:pch
+.12be	ad f8 bf	         lda pc  ;retour sur la pile
+.12c1	48		         pha     ;s:pcl,pch
+.12c2	ad fe bf	         lda rp  ;recupere les flags
+.12c5	48		         pha     ;s:rp,pcl,pch
+.12c6	ad fd bf	         lda ra  ;recupere ra
+.12c9	28		         plp     ;s:pcl,pch
+.12ca	60		         rts
+.12cb			push
+.12cb			pushregs
+.12cb	08		         php     ;s;rp,pcl,pch
+.12cc	8d fd bf	         sta ra  ; -- sauve a
+.12cf	68		         pla     ;s:pcl,pch
+.12d0	8d fe bf	         sta rp  ; -- sauve rp
+.12d3	68		         pla     ;s:pch
+.12d4	8d f8 bf	         sta pc  ; -- sauve pcl
+.12d7	68		         pla     ;s:
+.12d8	8d f9 bf	         sta pc+1; -- sauve pch
+.12db	ad fe bf	         lda rp  ; -- sauve rp
+.12de	48		         pha     ;s:rp
+.12df	ad fd bf	         lda ra  ; -- sauve ra
+.12e2	48		         pha     ;s:ra,rp
+.12e3	8a		         txa     ; -- tfr rx
+.12e4	48		         pha     ;s:rx,ra,rp
+.12e5	98		         tya     ; -- tfr ry
+.12e6	48		         pha     ;s:ry,rx,ra,rp
+.12e7	ad f9 bf	         lda pc+1; -- replace l'adresse
+.12ea	48		         pha     ;s:pch,ry,rx,ra,rp
+.12eb	ad f8 bf	         lda pc  ; -- de retour.
+.12ee	48		         pha     ;s:pcl,pch,ru,rx,ra,rp
+.12ef	ad fe bf	         lda rp  ; -- place les flags
+.12f2	48		         pha     ;    sur le stack.
+.12f3	ad fd bf	         lda ra  ; -- recupere ra
+.12f6	28		         plp     ; -- recupere flags.
+.12f7	60		         rts     ;s:pcl,pch,ru,rx,ra,rp
+.12f8			pop
+.12f8			popregs
+.12f8	08		         php
+.12f9	8d fd bf	         sta ra
+.12fc	68		         pla
+.12fd	8d fe bf	         sta rp
+.1300	68		         pla     ;s:pch,ry,rx,ra,rp
+.1301	8d f8 bf	         sta pc  ; -- sauve pcl
+.1304	68		         pla     ;s:ry,rx,ra,rp
+.1305	8d f9 bf	         sta pc+1; -- sauve pch
+.1308	68		         pla     ;s:rx,ra,rp
+.1309	a8		         tay     ;recupere ry
+.130a	68		         pla     ;s:ra,rp
+.130b	aa		         tax     ;recupere rx
+.130c	68		         pla     ;s:rp
+.130d	8d fd bf	         sta ra  ;recupere ra
+.1310	68		         pla     ;s:
+.1311	8d fe bf	         sta rp  ;recupere les flags.
+.1314	ad f9 bf	         lda pc+1;replace l'adresse de
+.1317	48		         pha     ;s:pch
+.1318	ad f8 bf	         lda pc  ;retour sur la pile
+.131b	48		         pha     ;s:pcl,pch
+.131c	ad fe bf	         lda rp  ;recupere les flags
+.131f	48		         pha     ;s:rp,pcl,pch
+.1320	ad fd bf	         lda ra  ;recupere ra
+.1323	28		         plp     ;s:pcl,pch
+.1324	60		         rts
 
 ;******  Return to file: screenfmt.asm
 
 
 ;******  Processing file: /Users/Locals/CBM/00-usbkey32go/dir-00-64tass-src/V20/lib/l-v20-string.asm
 
-.1340			puts
-.1340	20 74 12	          jsr pushall
-.1343	a0 00		          ldy #$00   ; y = offset
-.1345	b1 fb		nextc     lda ($fb),y;lit un caractere
-.1347	f0 09		          beq out    ;si 0 on sort
-.1349	20 d2 ff	          jsr chrout ;on l'affiche
-.134c	20 8d 14	          jsr inczp1 ;pointe le prochain
-.134f	4c 45 13	          jmp nextc  ; et l'affiche
-.1352	20 ad 12	out       jsr popall
-.1355	60		          rts
-.1356			putsyx
-.1356	20 74 12	          jsr pushall;sauve reg + zps
-.1359	86 fb		          stx $fb    ;$yyxx dans
-.135b	84 fc		          sty $fb+1  ; zp1
-.135d	20 40 13	          jsr puts
-.1360	20 ad 12	          jsr popall ;recup reg + zps
-.1363	60		          rts
-.1364			putsxy
-.1364	20 74 12	        jsr pushall;sauve reg + zps
-.1367	86 fb		        stx $fb    ;$yyxx dans
-.1369	84 fc		        sty $fb+1  ; zp1
-.136b	a0 00		        ldy #$00
-.136d	b1 fb		        lda ($fb),y
-.136f	aa		        tax
-.1370	20 8d 14	        jsr inczp1
-.1373	b1 fb		        lda ($fb),y
-.1375	20 8d 14	        jsr inczp1
-.1378	a8		        tay
-.1379	20 ce 13	        jsr gotoxy
-.137c	20 40 13	        jsr puts
-.137f	20 ad 12	        jsr popall ;recup reg + zps
-.1382	60		        rts
-.1383			putsc
-.1383	08		          php       ;flag sur stack
-.1384	48		          pha       ;acc sur stack
-.1385	48		          pha       ;sauvegarde acc
-.1386	ad 86 02	          lda kcol  ;recup coul. carac.
-.1389	8d f7 bf	          sta curcol; et la sauvegarde
-.138c	68		          pla       ;recup. acc
-.138d	8d 86 02	          sta kcol  ;place coul. voulue
-.1390	20 40 13	          jsr puts  ;affiche la chaine
-.1393	ad f7 bf	          lda curcol;recup coul. carac.
-.1396	8d 86 02	          sta kcol  ; et la replace
-.1399	68		          pla       ;recup acc
-.139a	28		          plp       ;recup flag
-.139b	60		          rts
-.139c			putscyx
-.139c	08		          php       ;sauve registres
-.139d	48		          pha       ; ...
-.139e	48		          pha       ;sauve acc
-.139f	ad 86 02	          lda kcol  ;recup couleur carac.
-.13a2	8d f7 bf	          sta curcol; et sauvegarde
-.13a5	68		          pla       ;recup acc
-.13a6	8d 86 02	          sta kcol  ;place couleur carac.
-.13a9	20 56 13	          jsr putsyx;affiche la chaine
-.13ac	ad f7 bf	          lda curcol
-.13af	8d 86 02	          sta kcol
-.13b2	68		          pla
-.13b3	28		          plp
-.13b4	60		          rts
-.13b5			putscxy
-.13b5	08		          php       ;sauve registres
-.13b6	48		          pha       ; ...
-.13b7	48		          pha       ;sauve acc
-.13b8	ad 86 02	          lda kcol  ;recup couleur carac.
-.13bb	8d f7 bf	          sta curcol; et sauvegarde
-.13be	68		          pla       ;recup acc
-.13bf	8d 86 02	          sta kcol   ;place couleur carac.
-.13c2	20 56 13	          jsr putsyx ;affiche la chaine
-.13c5	ad f7 bf	          lda curcol
-.13c8	8d 86 02	          sta kcol
-.13cb	68		          pla
-.13cc	28		          plp
-.13cd	60		          rts
-.13ce			gotoxy
-.13ce	20 e6 12	          jsr pushregs
-.13d1	8a		          txa ; interchange x et y
-.13d2	48		          pha ; ...
-.13d3	98		          tya ; ...
-.13d4	aa		          tax ; ...
-.13d5	68		          pla ; ...
-.13d6	a8		          tay ; ...
-.13d7	c0 00		txlow     cpy #0
-.13d9	10 02		          bpl txhigh
-.13db	a2 00		          ldx #0
-.13dd	e0 19		txhigh    cpx #25
-.13df	30 02		          bmi tylow
-.13e1	a2 18		          ldx #24
-.13e3	c0 00		tylow     cpy #0
-.13e5	10 02		          bpl tyhigh
-.13e7	a0 00		          ldy #0
-.13e9	c0 28		tyhigh    cpy #40
-.13eb	30 02		          bmi allok
-.13ed	a0 27		          ldy #39
-.13ef	18		allok     clc
-.13f0	20 0a e5	          jsr plot
-.13f3	20 13 13	          jsr popregs
-.13f6	60		          rts
-.13f7			putnch
-.13f7	20 e6 12	        jsr pushregs
-.13fa	20 d2 ff	again   jsr chrout
-.13fd	ca		        dex
-.13fe	d0 fa		        bne again
-.1400	20 13 13	        jsr popregs
-.1403	60		        rts
-.1404			strlen
-.1404	20 74 12	        jsr pushall
-.1407	84 fc		        sty zp1+1
-.1409	86 fb		        stx zp1
-.140b	a0 00		        ldy #$00
-.140d	8c 88 bf	        sty len
-.1410	b1 fb		next    lda (zp1),y
-.1412	f0 07		        beq out
-.1414	ee 88 bf	        inc len
-.1417	c8		        iny
-.1418	4c 10 14	        jmp next
-.141b	20 ad 12	out     jsr popall
-.141e	ad 88 bf	        lda len
-.1421	60		        rts
-.1422			cursor
-.1422	20 e6 12	          jsr  pushregs
-.1425	90 12		          bcc  get    ;C=0 récupération.
-.1427	20 0a e5	          jsr  plot  ;récupère position
-.142a	8c 87 bf	          sty  cx     ;curseur et sauve
-.142d	8e 86 bf	          stx  cy     ;dans vars locales.
-.1430	ad 86 02	          lda  kcol   ;Sauve couleur
-.1433	8d 85 bf	          sta  bcol   ; BASIC du texte.
-.1436	4c 48 14	          jmp  out    ;Fini on sort.
-.1439	ae 86 bf	get       ldx  cy     ;C=1, charge x
-.143c	ac 87 bf	          ldy  cx     ; ligne, y col.
-.143f	20 0a e5	          jsr  plot  ;Position curseur.
-.1442	ad 85 bf	          lda  bcol   ;replace couleur
-.1445	8d 86 02	          sta  kcol ; basic sauvegardé.
-.1448	20 13 13	out       jsr  popregs
-.144b	60		          rts
-.144c			curget
-.144c			cursave
-.144c	08		          php
-.144d	38		          sec
-.144e	20 22 14	          jsr  cursor
-.1451	28		          plp
-.1452	60		          rts
-.1453			curput
-.1453			currest
-.1453	08		          php
-.1454	18		          clc
-.1455	20 22 14	          jsr  cursor
-.1458	28		          plp
-.1459	60		          rts
-.145a			isprnable
-.145a	08		          php
-.145b	c9 a0		          cmp  #160
-.145d	b0 0b		          bcs  yes
-.145f	c5 85		          cmp  133
-.1461	b0 04		          bcs  no
-.1463	c9 20		          cmp  #32
-.1465	b0 03		          bcs  yes
-.1467	28		no        plp
-.1468	18		          clc
-.1469	60		          rts
-.146a	28		yes       plp
-.146b	38		          sec
-.146c	60		          rts
+.1325			puts
+.1325	20 59 12	          jsr pushall
+.1328	a0 00		          ldy #$00   ; y = offset
+.132a	b1 fb		nextc     lda ($fb),y;lit un caractere
+.132c	f0 09		          beq out    ;si 0 on sort
+.132e	20 d2 ff	          jsr chrout ;on l'affiche
+.1331	20 72 14	          jsr inczp1 ;pointe le prochain
+.1334	4c 2a 13	          jmp nextc  ; et l'affiche
+.1337	20 92 12	out       jsr popall
+.133a	60		          rts
+.133b			putsyx
+.133b	20 59 12	          jsr pushall;sauve reg + zps
+.133e	86 fb		          stx $fb    ;$yyxx dans
+.1340	84 fc		          sty $fb+1  ; zp1
+.1342	20 25 13	          jsr puts
+.1345	20 92 12	          jsr popall ;recup reg + zps
+.1348	60		          rts
+.1349			putsxy
+.1349	20 59 12	        jsr pushall;sauve reg + zps
+.134c	86 fb		        stx $fb    ;$yyxx dans
+.134e	84 fc		        sty $fb+1  ; zp1
+.1350	a0 00		        ldy #$00
+.1352	b1 fb		        lda ($fb),y
+.1354	aa		        tax
+.1355	20 72 14	        jsr inczp1
+.1358	b1 fb		        lda ($fb),y
+.135a	20 72 14	        jsr inczp1
+.135d	a8		        tay
+.135e	20 b3 13	        jsr gotoxy
+.1361	20 25 13	        jsr puts
+.1364	20 92 12	        jsr popall ;recup reg + zps
+.1367	60		        rts
+.1368			putsc
+.1368	08		          php       ;flag sur stack
+.1369	48		          pha       ;acc sur stack
+.136a	48		          pha       ;sauvegarde acc
+.136b	ad 86 02	          lda kcol  ;recup coul. carac.
+.136e	8d f7 bf	          sta curcol; et la sauvegarde
+.1371	68		          pla       ;recup. acc
+.1372	8d 86 02	          sta kcol  ;place coul. voulue
+.1375	20 25 13	          jsr puts  ;affiche la chaine
+.1378	ad f7 bf	          lda curcol;recup coul. carac.
+.137b	8d 86 02	          sta kcol  ; et la replace
+.137e	68		          pla       ;recup acc
+.137f	28		          plp       ;recup flag
+.1380	60		          rts
+.1381			putscyx
+.1381	08		          php       ;sauve registres
+.1382	48		          pha       ; ...
+.1383	48		          pha       ;sauve acc
+.1384	ad 86 02	          lda kcol  ;recup couleur carac.
+.1387	8d f7 bf	          sta curcol; et sauvegarde
+.138a	68		          pla       ;recup acc
+.138b	8d 86 02	          sta kcol  ;place couleur carac.
+.138e	20 3b 13	          jsr putsyx;affiche la chaine
+.1391	ad f7 bf	          lda curcol
+.1394	8d 86 02	          sta kcol
+.1397	68		          pla
+.1398	28		          plp
+.1399	60		          rts
+.139a			putscxy
+.139a	08		          php       ;sauve registres
+.139b	48		          pha       ; ...
+.139c	48		          pha       ;sauve acc
+.139d	ad 86 02	          lda kcol  ;recup couleur carac.
+.13a0	8d f7 bf	          sta curcol; et sauvegarde
+.13a3	68		          pla       ;recup acc
+.13a4	8d 86 02	          sta kcol   ;place couleur carac.
+.13a7	20 3b 13	          jsr putsyx ;affiche la chaine
+.13aa	ad f7 bf	          lda curcol
+.13ad	8d 86 02	          sta kcol
+.13b0	68		          pla
+.13b1	28		          plp
+.13b2	60		          rts
+.13b3			gotoxy
+.13b3	20 cb 12	          jsr pushregs
+.13b6	8a		          txa ; interchange x et y
+.13b7	48		          pha ; ...
+.13b8	98		          tya ; ...
+.13b9	aa		          tax ; ...
+.13ba	68		          pla ; ...
+.13bb	a8		          tay ; ...
+.13bc	c0 00		txlow     cpy #0
+.13be	10 02		          bpl txhigh
+.13c0	a2 00		          ldx #0
+.13c2	e0 19		txhigh    cpx #25
+.13c4	30 02		          bmi tylow
+.13c6	a2 18		          ldx #24
+.13c8	c0 00		tylow     cpy #0
+.13ca	10 02		          bpl tyhigh
+.13cc	a0 00		          ldy #0
+.13ce	c0 28		tyhigh    cpy #40
+.13d0	30 02		          bmi allok
+.13d2	a0 27		          ldy #39
+.13d4	18		allok     clc
+.13d5	20 0a e5	          jsr plot
+.13d8	20 f8 12	          jsr popregs
+.13db	60		          rts
+.13dc			putnch
+.13dc	20 cb 12	        jsr pushregs
+.13df	20 d2 ff	again   jsr chrout
+.13e2	ca		        dex
+.13e3	d0 fa		        bne again
+.13e5	20 f8 12	        jsr popregs
+.13e8	60		        rts
+.13e9			strlen
+.13e9	20 59 12	        jsr pushall
+.13ec	84 fc		        sty zp1+1
+.13ee	86 fb		        stx zp1
+.13f0	a0 00		        ldy #$00
+.13f2	8c 88 bf	        sty len
+.13f5	b1 fb		next    lda (zp1),y
+.13f7	f0 07		        beq out
+.13f9	ee 88 bf	        inc len
+.13fc	c8		        iny
+.13fd	4c f5 13	        jmp next
+.1400	20 92 12	out     jsr popall
+.1403	ad 88 bf	        lda len
+.1406	60		        rts
+.1407			cursor
+.1407	20 cb 12	          jsr  pushregs
+.140a	90 12		          bcc  get    ;C=0 récupération.
+.140c	20 0a e5	          jsr  plot  ;récupère position
+.140f	8c 87 bf	          sty  cx     ;curseur et sauve
+.1412	8e 86 bf	          stx  cy     ;dans vars locales.
+.1415	ad 86 02	          lda  kcol   ;Sauve couleur
+.1418	8d 85 bf	          sta  bcol   ; BASIC du texte.
+.141b	4c 2d 14	          jmp  out    ;Fini on sort.
+.141e	ae 86 bf	get       ldx  cy     ;C=1, charge x
+.1421	ac 87 bf	          ldy  cx     ; ligne, y col.
+.1424	20 0a e5	          jsr  plot  ;Position curseur.
+.1427	ad 85 bf	          lda  bcol   ;replace couleur
+.142a	8d 86 02	          sta  kcol ; basic sauvegardé.
+.142d	20 f8 12	out       jsr  popregs
+.1430	60		          rts
+.1431			curget
+.1431			cursave
+.1431	08		          php
+.1432	38		          sec
+.1433	20 07 14	          jsr  cursor
+.1436	28		          plp
+.1437	60		          rts
+.1438			curput
+.1438			currest
+.1438	08		          php
+.1439	18		          clc
+.143a	20 07 14	          jsr  cursor
+.143d	28		          plp
+.143e	60		          rts
+.143f			isprnable
+.143f	08		          php
+.1440	c9 a0		          cmp  #160
+.1442	b0 0b		          bcs  yes
+.1444	c5 85		          cmp  133
+.1446	b0 04		          bcs  no
+.1448	c9 20		          cmp  #32
+.144a	b0 03		          bcs  yes
+.144c	28		no        plp
+.144d	18		          clc
+.144e	60		          rts
+.144f	28		yes       plp
+.1450	38		          sec
+.1451	60		          rts
 
 ;******  Return to file: screenfmt.asm
 
 
 ;******  Processing file: /Users/Locals/CBM/00-usbkey32go/dir-00-64tass-src/V20/lib/l-v20-mem.asm
 
-.146d			blkfill
-.146d	20 74 12	bf0     jsr pushall
-.1470	84 fc		        sty zp1+1
-.1472	a0 00		        ldy #$00
-.1474	84 fb		        sty zp1
-.1476	91 fb		bf1     sta (zp1),y
-.1478	c8		        iny
-.1479	d0 fb		        bne bf1
-.147b	20 ad 12	        jsr popall
-.147e	60		        rts
-.147f			memfill
-.147f	20 e6 12	        jsr pushregs
-.1482	20 6d 14	mf1     jsr blkfill
-.1485	c8		        iny
-.1486	ca		        dex
-.1487	d0 f9		        bne mf1
-.1489	20 13 13	        jsr popregs
-.148c	60		        rts
-.148d			inczp1
-.148d	08		         php
-.148e	e6 fb		         inc zp1
-.1490	d0 02		         bne repzp1
-.1492	e6 fc		         inc zp1+1
-.1494	28		repzp1   plp
-.1495	60		         rts
-.1496			inczp2
-.1496	08		         php
-.1497	e6 fd		         inc zp2
-.1499	d0 02		         bne repzp2
-.149b	e6 fe		         inc zp2+1
-.149d	28		repzp2   plp
-.149e	60		         rts
-.149f			deczp1
-.149f	08		         php
-.14a0	48		         pha
-.14a1	a5 fb		         lda zp1
-.14a3	d0 02		         bne noemp
-.14a5	c6 fc		         dec zp1+1
-.14a7	c6 fb		noemp    dec zp1
-.14a9	68		         pla
-.14aa	28		         plp
-.14ab	60		         rts
-.14ac			deczp2
-.14ac	08		         php
-.14ad	48		         pha
-.14ae	a5 fd		         lda zp2
-.14b0	d0 02		         bne noemp
-.14b2	c6 fe		         dec zp2+1
-.14b4	c6 fd		noemp    dec zp2
-.14b6	68		         pla
-.14b7	28		         plp
-.14b8	60		         rts
-.14b9			rolzp1
-.14b9	08		        php
-.14ba	48		        pha
-.14bb	18		        clc
-.14bc	a5 fb		        lda zp1
-.14be	2a		        rol
-.14bf	85 fb		        sta zp1
-.14c1	a5 fc		        lda zp1+1
-.14c3	2a		        rol
-.14c4	85 fc		        sta zp1+1
-.14c6	68		        pla
-.14c7	28		        plp
-.14c8			rorzp1
-.14c8	08		        php
-.14c9	48		        pha
-.14ca	18		        clc
-.14cb	a5 fc		        lda zp1+1
-.14cd	6a		        ror
-.14ce	85 fc		        sta zp1+1
-.14d0	a5 fb		        lda zp1
-.14d2	6a		        ror
-.14d3	85 fb		        sta zp1
-.14d5	68		        pla
-.14d6	28		        plp
-.14d7			rolzp2
-.14d7	08		        php
-.14d8	48		        pha
-.14d9	18		        clc
-.14da	a5 fd		        lda zp2
-.14dc	2a		        rol
-.14dd	85 fd		        sta zp2
-.14df	a5 fe		        lda zp2+1
-.14e1	2a		        rol
-.14e2	85 fe		        sta zp2+1
-.14e4	68		        pla
-.14e5	28		        plp
-.14e6			rorzp2
-.14e6	08		        php
-.14e7	48		        pha
-.14e8	18		        clc
-.14e9	a5 fe		        lda zp2+1
-.14eb	6a		        ror
-.14ec	85 fe		        sta zp2+1
-.14ee	a5 fd		        lda zp2
-.14f0	6a		        ror
-.14f1	85 fd		        sta zp2
-.14f3	68		        pla
-.14f4	28		        plp
-.14f5			yxtoptr
-.14f5	8c f6 bf	        sty memptr+1
-.14f8	8e f5 bf	        stx memptr
-.14fb	60		        rts
-.14fc			ptrtoyx
-.14fc	08		        php
-.14fd	ac f6 bf	        ldy memptr+1
-.1500	ae f5 bf	        ldx memptr
+.1452			blkfill
+.1452	20 59 12	bf0     jsr pushall
+.1455	84 fc		        sty zp1+1
+.1457	a0 00		        ldy #$00
+.1459	84 fb		        sty zp1
+.145b	91 fb		bf1     sta (zp1),y
+.145d	c8		        iny
+.145e	d0 fb		        bne bf1
+.1460	20 92 12	        jsr popall
+.1463	60		        rts
+.1464			memfill
+.1464	20 cb 12	        jsr pushregs
+.1467	20 52 14	mf1     jsr blkfill
+.146a	c8		        iny
+.146b	ca		        dex
+.146c	d0 f9		        bne mf1
+.146e	20 f8 12	        jsr popregs
+.1471	60		        rts
+.1472			inczp1
+.1472	08		         php
+.1473	e6 fb		         inc zp1
+.1475	d0 02		         bne repzp1
+.1477	e6 fc		         inc zp1+1
+.1479	28		repzp1   plp
+.147a	60		         rts
+.147b			inczp2
+.147b	08		         php
+.147c	e6 fd		         inc zp2
+.147e	d0 02		         bne repzp2
+.1480	e6 fe		         inc zp2+1
+.1482	28		repzp2   plp
+.1483	60		         rts
+.1484			deczp1
+.1484	08		         php
+.1485	48		         pha
+.1486	a5 fb		         lda zp1
+.1488	d0 02		         bne noemp
+.148a	c6 fc		         dec zp1+1
+.148c	c6 fb		noemp    dec zp1
+.148e	68		         pla
+.148f	28		         plp
+.1490	60		         rts
+.1491			deczp2
+.1491	08		         php
+.1492	48		         pha
+.1493	a5 fd		         lda zp2
+.1495	d0 02		         bne noemp
+.1497	c6 fe		         dec zp2+1
+.1499	c6 fd		noemp    dec zp2
+.149b	68		         pla
+.149c	28		         plp
+.149d	60		         rts
+.149e			rolzp1
+.149e	08		        php
+.149f	48		        pha
+.14a0	18		        clc
+.14a1	a5 fb		        lda zp1
+.14a3	2a		        rol
+.14a4	85 fb		        sta zp1
+.14a6	a5 fc		        lda zp1+1
+.14a8	2a		        rol
+.14a9	85 fc		        sta zp1+1
+.14ab	68		        pla
+.14ac	28		        plp
+.14ad			rorzp1
+.14ad	08		        php
+.14ae	48		        pha
+.14af	18		        clc
+.14b0	a5 fc		        lda zp1+1
+.14b2	6a		        ror
+.14b3	85 fc		        sta zp1+1
+.14b5	a5 fb		        lda zp1
+.14b7	6a		        ror
+.14b8	85 fb		        sta zp1
+.14ba	68		        pla
+.14bb	28		        plp
+.14bc			rolzp2
+.14bc	08		        php
+.14bd	48		        pha
+.14be	18		        clc
+.14bf	a5 fd		        lda zp2
+.14c1	2a		        rol
+.14c2	85 fd		        sta zp2
+.14c4	a5 fe		        lda zp2+1
+.14c6	2a		        rol
+.14c7	85 fe		        sta zp2+1
+.14c9	68		        pla
+.14ca	28		        plp
+.14cb			rorzp2
+.14cb	08		        php
+.14cc	48		        pha
+.14cd	18		        clc
+.14ce	a5 fe		        lda zp2+1
+.14d0	6a		        ror
+.14d1	85 fe		        sta zp2+1
+.14d3	a5 fd		        lda zp2
+.14d5	6a		        ror
+.14d6	85 fd		        sta zp2
+.14d8	68		        pla
+.14d9	28		        plp
+.14da			yxtoptr
+.14da	8c f6 bf	        sty memptr+1
+.14dd	8e f5 bf	        stx memptr
+.14e0	60		        rts
+.14e1			ptrtoyx
+.14e1	08		        php
+.14e2	ac f6 bf	        ldy memptr+1
+.14e5	ae f5 bf	        ldx memptr
+.14e8	28		        plp
+.14e9	60		        rts
+.14ea			incptr
+.14ea	08		        php
+.14eb	ee f5 bf	        inc memptr
+.14ee	d0 03		        bne norep
+.14f0	ee f6 bf	        inc memptr+1
+.14f3	28		norep   plp
+.14f4	60		        rts
+.14f5			decptr
+.14f5	08		        php
+.14f6	48		        pha
+.14f7	ad f5 bf	        lda memptr
+.14fa	d0 03		        bne noemp
+.14fc	ee f6 bf	        inc memptr+1
+.14ff	ee f5 bf	noemp   inc memptr
+.1502	68		        pla
 .1503	28		        plp
 .1504	60		        rts
-.1505			incptr
+.1505			incptr8
 .1505	08		        php
-.1506	ee f5 bf	        inc memptr
-.1509	d0 03		        bne norep
-.150b	ee f6 bf	        inc memptr+1
-.150e	28		norep   plp
-.150f	60		        rts
-.1510			decptr
-.1510	08		        php
-.1511	48		        pha
-.1512	ad f5 bf	        lda memptr
-.1515	d0 03		        bne noemp
-.1517	ee f6 bf	        inc memptr+1
-.151a	ee f5 bf	noemp   inc memptr
-.151d	68		        pla
-.151e	28		        plp
-.151f	60		        rts
-.1520			incptr8
-.1520	08		        php
-.1521	48		        pha
-.1522	98		        tya
-.1523	48		        pha
-.1524	a0 08		        ldy #8
-.1526	20 05 15	again   jsr incptr
-.1529	88		        dey
-.152a	d0 fa		        bne again
-.152c	68		        pla
-.152d	a8		        tay
-.152e	68		        pla
-.152f	28		        plp
-.1530	60		        rts
-.1531			loop
-.1531	ce ef bf	               dec  loopcount
-.1534	d0 03		               bne  norep
-.1536	ce f0 bf	               dec  loopcount+1
-.1539	ad ef bf	norep          lda  loopcount
-.153c	c9 00		               cmp  #$00
-.153e	d0 05		               bne  out
-.1540	4d f0 bf	               eor  loopcount+1
-.1543	c9 ff		               cmp  #$ff
-.1545	60		out            rts
+.1506	48		        pha
+.1507	98		        tya
+.1508	48		        pha
+.1509	a0 08		        ldy #8
+.150b	20 ea 14	again   jsr incptr
+.150e	88		        dey
+.150f	d0 fa		        bne again
+.1511	68		        pla
+.1512	a8		        tay
+.1513	68		        pla
+.1514	28		        plp
+.1515	60		        rts
+.1516			loop
+.1516	ce ef bf	               dec  loopcount
+.1519	d0 03		               bne  norep
+.151b	ce f0 bf	               dec  loopcount+1
+.151e	ad ef bf	norep          lda  loopcount
+.1521	c9 00		               cmp  #$00
+.1523	d0 05		               bne  out
+.1525	4d f0 bf	               eor  loopcount+1
+.1528	c9 ff		               cmp  #$ff
+.152a	60		out            rts
 
 ;******  Return to file: screenfmt.asm
 

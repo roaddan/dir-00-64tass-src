@@ -123,4 +123,3 @@ clean:
 	rm ${PRGDIR}/prg/$(SOURCENAME).prg
 	rm ${PRGDIR}/txt/$(SOURCENAME).txt
 	rm ${PRGDIR}/d64/$(SOURCENAME).d64
-

@@ -14,12 +14,15 @@ Version = "20261214-103452"
                .include  "e-v20-kernal-map.asm"
                .include  "e-v20-vic.asm"
                .include  "l-v20-bashead-ex.asm"
-               .enc "none"
+               .enc  "none"
 ;-----------------------------------------------------------
 main           .block
-               #mescouleurs 
+               #scrcolors vblanc,vbleu,vnoir
 ;               #monoscreen 0,3
                #outcar 147
+               #outcar 65
+;tostop         jsr   stop
+;               bne   tostop
                rts
                .bend
 ;-----------------------------------------------------------
