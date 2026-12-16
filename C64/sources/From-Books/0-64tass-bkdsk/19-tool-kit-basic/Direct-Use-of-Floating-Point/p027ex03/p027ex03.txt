@@ -1,0 +1,2342 @@
+
+; 64tass Turbo Assembler Macro V1.54.1900 listing file
+; 64tass -C -m -a -I /Users/Locals/C64/00-usbkey32go/d-00-64tass-src/lib -i -L p027ex03.txt -o p027ex03.prg p027ex03.asm
+; Wed Nov 26 19:25:57 2025
+
+;Offset	;Hex		;Source
+
+;******  Processing input file: p027ex03.asm
+
+="20241028-220934"	           Version = "20241028-220934"
+
+;******  Processing file: /Users/Locals/C64/00-usbkey32go/d-00-64tass-src/lib/header-c64.asm
+
+>0801	29 08		bcmd1          .word bcmd2         ;Adresse de la commande basic suivante.
+>0803	01 00		               .word 1             ;Numero de la ligne Basic.
+>0805	8f		               .byte $8F           ;Le token de la commande REM du Basic
+>0806	20 50 52 4f	               .text " programmation assembleur sur c64."
+>080a	47 52 41 4d 4d 41 54 49 4f 4e 20 41 53 53 45 4d
+>081a	42 4c 45 55 52 20 53 55 52 20 43 36 34 2e
+>0828	00		               .byte $00           ;Un zéro pour indiquer la fin de cette
+>0829	44 08		bcmd2          .word bcmd3         ;Adresse de la commande basic suivante.
+>082b	02 00		               .word 2             ;Numero de la ligne Basic.
+>082d	8f		               .byte $8F           ;Le token de la commande REM du Basic
+>082e	20 50 41 52	               .text " par daniel lafrance."
+>0832	20 44 41 4e 49 45 4c 20 4c 41 46 52 41 4e 43 45
+>0842	2e
+>0843	00		               .byte $00           ;Un zéro pour indiquer la fin de cette
+>0844	4f 08		bcmd3          .word bcmd4         ;Adresse de la commande basic suivante.
+>0846	03 00		               .word 3             ;Numero de la ligne Basic.
+>0848	9e		               .byte $9e           ;Le token de la commande SYS du Basic
+>0849	30 32 31 32	               .text format("%05d",hpgmstart)
+>084d	39
+>084e	00		               .byte $00           ;Un zéro pour indiquer la fin de cette
+>084f	00 00		bcmd4          .word $0000         ;L'adresse de la commande Basic suivante.
+.0851	20 e9 08	hpgmstart     jsr   main           ; Le programme principale doit s'appeler "main"
+.0854	60		              rts                  ; ... doit se rerminer par un RTS.
+
+;******  Return to file: p027ex03.asm
+
+
+;******  Processing file: /Users/Locals/C64/00-usbkey32go/d-00-64tass-src/lib/macros-64tass.asm
+
+
+;******  Return to file: p027ex03.asm
+
+.0855			p027ex03
+.0855	48		          pha
+.0856	8a		          txa
+.0857	48		          pha
+.0858	20 b5 0e	               jsr  pushreg
+.085b	48		               pha
+.085c	a9 03		               lda  #ccyan
+.085e	8d 20 d0	               sta  $d020
+.0861	68		               pla
+.0862	48		               pha
+.0863	a9 01		               lda  #cblanc
+.0865	8d 21 d0	               sta  $d021
+.0868	68		               pla
+.0869	48		               pha
+.086a	a9 06		               lda  #cbleu
+.086c	8d 86 02	               sta  bascol
+.086f	68		               pla
+.0870	20 e4 0e	               jsr  popreg
+.0873	20 34 0d	          jsr  cls
+.0876	20 b5 0e	               jsr  pushreg
+.0879	a2 a8		               ldx  #<ttext
+.087b	a0 0b		               ldy  #>ttext
+.087d	20 51 0d	               jsr  puts
+.0880	20 e4 0e	               jsr  popreg
+.0883	20 a7 08	          jsr  insub
+.0886	20 dd bd	          jsr  b_facasc       ; Convertie FAC1 en ascii à $0100.
+.0889	a0 ff		          ldy  #$ff           ; Cherche la fin de la chaine de caractère ($00)
+.088b	c8		fndend    iny                 ; De
+.088c	b9 00 01	          lda  $0100,y        ; Lie le caractère.
+.088f	d0 fa		          bne  fndend         ; Ce n'est pas un $00, on cherche encore.
+.0891	c8		          iny                 ; On ajuste le compte.
+.0892	98		          tya                 ; On met le compte dans acc.
+.0893	48		          pha                 ; On le sauvegarde.
+.0894	a9 00		          lda  #$00           ; On place l'adresse de la chaine $0100
+.0896	85 22		          sta  $22            ;  le $00 dans $22(lsb)
+.0898	a9 01		          lda  #$01           ;  et le $01
+.089a	85 23		          sta  $23            ;  dans $23(msb)
+.089c	68		          pla                 ; On récupère le compte.
+.089d	20 24 ab	          jsr  b_strout       ; Affiche la chaine(z) dont l'adresse est
+.08a0	20 d8 08	          jsr  akey
+.08a3	68		          pla
+.08a4	aa		          tax
+.08a5	68		          pla
+.08a6	60		          rts
+.08a7			insub
+.08a7	48		          pha
+.08a8	8a		          txa
+.08a9	48		          pha
+.08aa	20 04 14	          jsr  kbflushbuff
+.08ad	20 bf e3	          jsr  b_intcgt       ; Initialide chrget
+.08b0	a9 00		          lda  #$00           ; On efface le basic input buffer
+.08b2	a0 59		          ldy  #$59           ;  situé à $200 long de 89 bytes ($59)
+.08b4	99 00 02	clear     sta  b_inpbuff,y    ;  en plaçant des $00 partout
+.08b7	88		          dey                 ;  et ce jusqu'au
+.08b8	d0 fa		          bne  clear          ;  dernier.
+.08ba	a9 d4		          lda  #<ptext
+.08bc	85 22		          sta  $22
+.08be	a9 0b		          lda  #>ptext
+.08c0	85 23		          sta  $23
+.08c2	a9 14		          lda  #ptextend-ptext
+.08c4	20 24 ab	          jsr  b_strout       ; Affiche la chaine(z)
+.08c7	20 f9 ab	          jsr  b_prompt       ; Affiche un "?" et attend une entrée.
+.08ca	86 7a		          stx  $7a            ; X et Y pointe sur $01ff au retour.
+.08cc	84 7b		          sty  $7b
+.08ce	20 73 00	          jsr  b_chrget       ; Lecture du buffer.
+.08d1	20 f3 bc	          jsr  b_ascflt       ; Conversion la chaine ascii en 200 en float.
+.08d4	68		          pla                 ;  dans $22(lsb) et $23(msb)
+.08d5	aa		          tax
+.08d6	68		          pla
+.08d7	60		          rts
+.08d8			akey
+.08d8	20 b5 0e	               jsr  pushreg
+.08db	a2 e8		               ldx  #<kmsg
+.08dd	a0 0b		               ldy  #>kmsg
+.08df	20 51 0d	               jsr  puts
+.08e2	20 e4 0e	               jsr  popreg
+.08e5	20 e1 13	          jsr  anykey
+.08e8	60		          rts
+.08e9			main
+.08e9	20 14 0d	          jsr       scrmaninit
+.08ec	08		               php
+.08ed	48		               pha
+.08ee	a9 08		               lda  #$08
+.08f0	20 d2 ff	               jsr  $ffd2
+.08f3	68		               pla
+.08f4	28		               plp
+.08f5	20 b5 0e	               jsr  pushreg
+.08f8	48		               pha
+.08f9	a9 03		               lda  #ccyan
+.08fb	8d 20 d0	               sta  $d020
+.08fe	68		               pla
+.08ff	48		               pha
+.0900	a9 01		               lda  #cblanc
+.0902	8d 21 d0	               sta  $d021
+.0905	68		               pla
+.0906	48		               pha
+.0907	a9 06		               lda  #cbleu
+.0909	8d 86 02	               sta  bascol
+.090c	68		               pla
+.090d	20 e4 0e	               jsr  popreg
+.0910	20 2c 09	          jsr       bookinfo
+.0913	20 d8 08	          jsr       akey
+.0916	20 34 0d	          jsr       cls
+.0919	20 70 09	          jsr       help
+.091c	20 d8 08	          jsr       akey
+.091f	20 55 08	          jsr       p027ex03
+.0922	08		               php
+.0923	48		               pha
+.0924	a9 09		               lda  #$09
+.0926	20 d2 ff	               jsr  $ffd2
+.0929	68		               pla
+.092a	28		               plp
+.092b	60		          rts
+.092c			bookinfo
+.092c	08		               php
+.092d	48		               pha
+.092e	a9 0e		               lda  #14
+.0930	8d 33 0d	               sta  characterset
+.0933	20 d2 ff	               jsr  $ffd2
+.0936	68		               pla
+.0937	28		               plp
+.0938	20 34 0d	          jsr       cls
+.093b	20 b5 0e	               jsr  pushreg
+.093e	a2 7f		               ldx  #<line
+.0940	a0 0b		               ldy  #>line
+.0942	20 51 0d	               jsr  puts
+.0945	20 e4 0e	               jsr  popreg
+.0948	20 b5 0e	               jsr  pushreg
+.094b	a2 a7		               ldx  #<headera
+.094d	a0 09		               ldy  #>headera
+.094f	20 51 0d	               jsr  puts
+.0952	20 e4 0e	               jsr  popreg
+.0955	20 b5 0e	               jsr  pushreg
+.0958	a2 47		               ldx  #<headerb
+.095a	a0 0a		               ldy  #>headerb
+.095c	20 51 0d	               jsr  puts
+.095f	20 e4 0e	               jsr  popreg
+.0962	20 b5 0e	               jsr  pushreg
+.0965	a2 7f		               ldx  #<line
+.0967	a0 0b		               ldy  #>line
+.0969	20 51 0d	               jsr  puts
+.096c	20 e4 0e	               jsr  popreg
+.096f	60		          rts
+.0970			help
+.0970	08		               php
+.0971	48		               pha
+.0972	a9 0e		               lda  #14
+.0974	8d 33 0d	               sta  characterset
+.0977	20 d2 ff	               jsr  $ffd2
+.097a	68		               pla
+.097b	28		               plp
+.097c	20 34 0d	          jsr       cls
+.097f	20 b5 0e	               jsr  pushreg
+.0982	a2 ea		               ldx  #<shortcuts
+.0984	a0 0a		               ldy  #>shortcuts
+.0986	20 51 0d	               jsr  puts
+.0989	20 e4 0e	               jsr  popreg
+.098c	20 b5 0e	               jsr  pushreg
+.098f	a2 6b		               ldx  #<helptext
+.0991	a0 0b		               ldy  #>helptext
+.0993	20 51 0d	               jsr  puts
+.0996	20 e4 0e	               jsr  popreg
+.0999	20 b5 0e	               jsr  pushreg
+.099c	a2 7f		               ldx  #<line
+.099e	a0 0b		               ldy  #>line
+.09a0	20 51 0d	               jsr  puts
+.09a3	20 e4 0e	               jsr  popreg
+.09a6	60		          rts
+
+;******  Processing file: string-en.asm
+
+.09a7			headera
+>09a7	20 2a 20 20	          .text               " *       Vic-20 and Commodore 64      *"
+>09ab	20 20 20 20 20 d6 49 43 2d 32 30 20 41 4e 44 20
+>09bb	c3 4f 4d 4d 4f 44 4f 52 45 20 36 34 20 20 20 20
+>09cb	20 20 2a
+>09ce	0d		          .byte     b_crlf
+>09cf	20 2a 20 20	          .text               " *           Tool Kit: BASIC          *"
+>09d3	20 20 20 20 20 20 20 20 20 d4 4f 4f 4c 20 cb 49
+>09e3	54 3a 20 c2 c1 d3 c9 c3 20 20 20 20 20 20 20 20
+>09f3	20 20 2a
+>09f6	0d		          .byte     b_crlf
+>09f7	20 2a 20 20	          .text               " *          Book by Dan Heeb.         *"
+>09fb	20 20 20 20 20 20 20 20 c2 4f 4f 4b 20 42 59 20
+>0a0b	c4 41 4e 20 c8 45 45 42 2e 20 20 20 20 20 20 20
+>0a1b	20 20 2a
+>0a1e	0d		          .byte     b_crlf
+>0a1f	20 2a 20 20	          .null               " *         ISBN: 0-942386-32-9        *"
+>0a23	20 20 20 20 20 20 20 c9 d3 c2 ce 3a 20 30 2d 39
+>0a33	34 32 33 38 36 2d 33 32 2d 39 20 20 20 20 20 20
+>0a43	20 20 2a 00
+>0a47	0d		headerb   .byte     $0d
+>0a48	20 2a 20 20	          .text               " *    Direct Use of Floating Point    *"
+>0a4c	20 20 c4 49 52 45 43 54 20 d5 53 45 20 4f 46 20
+>0a5c	c6 4c 4f 41 54 49 4e 47 20 d0 4f 49 4e 54 20 20
+>0a6c	20 20 2a
+>0a6f	0d		          .byte     $0d
+>0a70	20 2a 20 20	          .text               " *         page 27, exAmple #3        *"
+>0a74	20 20 20 20 20 20 20 50 41 47 45 20 32 37 2c 20
+>0a84	45 58 c1 4d 50 4c 45 20 23 33 20 20 20 20 20 20
+>0a94	20 20 2a
+>0a97	0d		          .byte     $0d
+>0a98	20 2a 20 20	          .text               " *    Programmer Daniel Lafrance.     *"
+>0a9c	20 20 d0 52 4f 47 52 41 4d 4d 45 52 20 c4 41 4e
+>0aac	49 45 4c 20 cc 41 46 52 41 4e 43 45 2e 20 20 20
+>0abc	20 20 2a
+>0abf	0d		          .byte     $0d
+>0ac0	20 2a 20 20	          .text     format(   " *      Version: %s.     * ",Version)
+>0ac4	20 20 20 20 d6 45 52 53 49 4f 4e 3a 20 32 30 32
+>0ad4	34 31 30 32 38 2d 32 32 30 39 33 34 2e 20 20 20
+>0ae4	20 20 2a 20
+>0ae8	90 00		          .byte     b_black,b_eot
+>0aea	1f 20 12	shortcuts .byte     b_blue,b_space,b_rvs_on
+>0aed	20 20 20 20	          .text               "           EXAMPLE SHORTCUTS          "
+>0af1	20 20 20 20 20 20 20 c5 d8 c1 cd d0 cc c5 20 d3
+>0b01	c8 cf d2 d4 c3 d5 d4 d3 20 20 20 20 20 20 20 20
+>0b11	20 20
+>0b13	92 0d 0d	          .byte     b_rvs_off,b_crlf,b_crlf
+>0b16	20 50 30 32	          .text     format(   " p027ex03: SYS %d ($%04X)",p027ex03, p027ex03)
+>0b1a	37 45 58 30 33 3a 20 d3 d9 d3 20 32 31 33 33 20
+>0b2a	28 24 30 38 35 35 29
+>0b31	0d		          .byte     b_crlf
+>0b32	20 48 45 4c	          .text     format(   " help....: SYS %d ($%04X)",help, help)
+>0b36	50 2e 2e 2e 2e 3a 20 d3 d9 d3 20 32 34 31 36 20
+>0b46	28 24 30 39 37 30 29
+>0b4d	0d		          .byte     b_crlf
+>0b4e	20 43 4c 53	          .text     format(   " cls.....: SYS %d ($%04X)",cls, cls)
+>0b52	2e 2e 2e 2e 2e 3a 20 d3 d9 d3 20 33 33 38 30 20
+>0b62	28 24 30 c4 33 34 29
+>0b69	0d 00		          .byte     b_crlf,b_eot
+>0b6b	0d 20 1c	helptext  .byte     b_crlf,b_space,b_red
+>0b6e	20 45 58 2e	          .text     format(   " ex.: SYS %d",p027ex03)
+>0b72	3a 20 d3 d9 d3 20 32 31 33 33
+>0b7c	0d 90 00	          .byte     b_crlf,b_black,b_eot
+>0b7f	20 2d 2d 2d	line      .text                 " --------------------------------------"
+>0b83	2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d
+>0b93	2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d 2d
+>0ba3	2d 2d 2d
+>0ba6	0d 00		          .byte     b_crlf,b_eot
+>0ba8	1f 20 12	ttext     .byte     b_blue,b_space,b_rvs_on
+>0bab	20 20 20 20	          .text                 "     F.P. NUMBER INPUT MANAGEMENT     "
+>0baf	20 c6 2e d0 2e 20 ce d5 cd c2 c5 d2 20 c9 ce d0
+>0bbf	d5 d4 20 cd c1 ce c1 c7 c5 cd c5 ce d4 20 20 20
+>0bcf	20 20
+>0bd1	92 0d 00	          .byte     b_rvs_off,b_crlf,b_eot
+>0bd4	0d 9c 20	ptext     .byte b_crlf, b_purple, b_space
+>0bd7	c5 4e 54 45	          .text "Enter a number "
+>0bdb	52 20 41 20 4e 55 4d 42 45 52 20
+>0be6	90 00		          .byte b_black,b_eot
+.0be8			ptextend
+>0be8	0d 1e 91 1d	kmsg      .byte b_crlf,b_green,b_crsr_up,b_crsr_right
+>0bec	c1 20 4b 45	          .text               "A key to continue!"
+>0bf0	59 20 54 4f 20 43 4f 4e 54 49 4e 55 45 21
+>0bfe	90 00		          .byte b_black,b_eot
+.0c00			kmsgend
+
+;******  Return to file: p027ex03.asm
+
+
+;******  Processing file: /Users/Locals/C64/00-usbkey32go/d-00-64tass-src/lib/map-c64-kernal.asm
+
+=$00			u6510ddr       =    $00       ; 0       6510 port data dir. reg. (def: %xx101111)
+=$01			u6510map       =    $01       ; 1       6510 port used as memory map reg.
+=$02			unused2        =    $02       ; 2       Unused.
+=$03			adray1         =    $03       ; 3-4     Vector to routine to convert a number ...
+=$05			adray2         =    $05       ; 5-6     Vector to routine to convert a number ...
+=$07			b_charac       =    $07       ; 7       Search character for scanning ...
+=$08			b_endchr       =    $08       ; 8       Search character for scanning ...
+=$09			b_trmpos       =    $09       ; 9       Cursor column position before the ...
+=$0a			verck          =    $0a       ; 10      Flag: 0=Load or 1=Check
+=$0b			b_count        =    $0b       ; 11      Index into the Text Input Buffer ...
+=$0c			dimflg         =    $0c       ; 12      Flags for routine that locate or build array.
+=$0d			valtyp         =    $0d       ; 13 Flag: Type of data ($ff=string or $00=numeric)
+=$0e			intflg         =    $0e       ; 14 Numeric data Type ($80=Integer or $00=Float)
+=$0f			garbfl         =    $0f       ; 15 Flag for list, Garbage collection, ...
+=$10			subflg         =    $10       ; 16 Flag: Subscript reference to an array or ...
+=$11			inpflg         =    $11       ; 17 Flag: Is data input to GET, READ or INPUT.
+=$12			tansgn         =    $12       ; 18 Flag: Sign of result of TAN or SIN.
+=$13			channl         =    $13       ; 19 Current i/o channel # (CMD logical file).
+=$14			linnum         =    $14       ; 20-21 Integer line number value.
+=$16			temppt         =    $16       ; 22      Ptr to next space in temp. string stack.
+=$17			lastpt         =    $17       ; 23-24 Ptr to last string in temp. string stack.
+=$2b			txttab         =    $2b       ; 43-44 Ptr to start of BASIC Program text.
+=$2d			vartab         =    $2d       ; 45-46 Ptr to start of BASIC Variable area.
+=$2f			arytab         =    $2f       ; 47-48 Ptr to start of BASIC Array area.
+=$31			strebd         =    $31       ; 49-50 Ptr to END of BASIC Array area(+1) ...
+=$33			fretop         =    $33       ; 51-52 Ptr to bottom of string text area.
+=$35			frespc         =    $35       ; 53-54 Temp. ptr for string.
+=$37			memsiz         =    $37       ; 55-56 Ptr to highest address used by BASIC.
+=$39			curlib         =    $39       ; 57-58 Current BASIC line number.
+=$3b			oldlin         =    $3b       ; 59-60 Previous BASIC line number.
+=$3d			oldtxt         =    $3d       ; 61-62 Ptr to current BASIC statement address.
+=$3f			datlin         =    $3f       ; 63-64 Current DATA line number.
+=$41			datptr         =    $41       ; 65-66 Current DATA item address ptr.
+=$43			impptr         =    $43       ; 67-68 GET, READ or INPUT info. source ptr.
+=$45			varnam         =    $45       ; 69-70 Current BASIC variable name.
+=$47			varpnt         =    $47       ; 71-72 Ptr to current BASIC variable value.
+=$49			forpnt         =    $49       ; 73-74 Temp Ptr to index variable used by FOR.
+=$4b			opptr          =    $4b       ; 75-76 Math operator table displacement.
+=$4d			opmask         =    $4d       ; 77 Mask for comparison operation.
+=$4e			defpnt         =    $4e       ; 78-79 Pointer to current FN descriptor.
+=$50			dscpnt         =    $50       ; 80-82 Tmp ptr to current string descriptor.
+=$53			four6          =    $53       ;  83 Constant of garbage collector.
+=$54			jmper          =    $54       ;  84-86 Jump to function Instruction.
+=$61			fac1           =    $61       ;  97-102 Floating point Accumulator #1
+=$73			chrget         =    $73       ;  115
+=$79			chrgot         =    $79       ;  121
+=$90			kiostatus      =    $90       ;  144 Kernal I/O status word (st) (byte)
+=$b7			curfnlen       =    $b7       ;  183 Current filename length (byte)
+=$b9			cursecadd      =    $b9       ;  185 Current secondary address (byte)
+=$ba			curdevno       =    $ba       ;  186 Current device number (byte)
+=$bb			curfptr        =    $bb       ;  187 Current file pointer (word)
+=$c1			stal           =    $c1       ;  $c1-$c2 (193-194) ptr to ram address to load/save
+=$c5			lstx           =    $c5       ;  197 matrix coordinate of last key pressed
+=$c6			ndx            =    $c6       ;  198 Number of character in keyboard buffer
+=$fb			zpage1         =    $fb       ;  251 zero page 1 address (word)
+=$fd			zpage2         =    $fd       ;  253 zero page 2 address (word)
+=$fb			zeropage       =    zpage1
+=$fd			zonepage       =    zpage2
+=$277			kbbuff         =    $277      ;  631
+=$286			carcol         =    $286      ;  646 basic next chr colscreenram (byte)
+=$288			hibase         =    $288      ;  648
+=$286			kcarcol        =    carcol
+=$286			bascol         =    carcol
+=$28d			shflag         =    $28d      ; 653
+=$30a			ieval          =    $30a
+=$314			cinv           =    $314      ; $314-$315 brk instruction interupt
+=$33c			tbuffer        =    $33c      ; 828-1019 Cassette i/o buffer
+=$326			ibsout         =    $326      ; 806
+=$33c			tpbuff         =    $33c      ; $033c-$03fb (828-1019)
+=$400			scrnram        =    $400      ; 1024 video character ram
+=$400			scrram0        =    scrnram   ; 1024
+=$500			scrram1        =    $500      ; 1280
+=$600			scrram2        =    $600      ; 1536
+=$700			scrram3        =    $700      ; 1792
+=$801			basicsta       =    $801      ; 2049  basic start address
+=$a000			basicrom       =    $a000     ; 40960 Basic rom base address
+=$d000			chargen        =    $d000
+=$d400			sid            =    $d400     ; 54272 sid base address
+=$d800			colorram       =    $d800     ; 55296 video color ram
+=$d800			colram         =    $d800     ; 55296 video color ram
+=$d800			colram0        =    colorram  ; 55296
+=$d900			colram1        =    $d900     ; 55552
+=$da00			colram2        =    $da00     ; 55808
+=$db00			colram3        =    $db00     ; 56064
+>0c00	00 d8 00 d9	colorptr  .word     colram0,colram1,colram2,colram3
+>0c04	00 da 00 db
+=$dc00			cia1           =    $dc00     ; 56320 cia1 base address
+=$dc00			cia1pra        =    $dc00     ; 56320 cia1 dataport A (keyboard column Write)
+=$dc01			cia1prb        =    $dc01     ; 56321 cia1 dataport B (keyboard row read)
+=$dc02			cia1ddra       =    $dc02     ; 56322 cia1 data direction A
+=$dc03			cia1ddrb       =    $dc03     ; 56323 cia1 data direction B
+=$dc04			cia1tmalo      =    $dc04     ; 56324 cia1 timer A low byte
+=$dc05			cia1tmahi      =    $dc05     ; 56325 cia1 timer A high byte
+=$dc06			cia1tmblo      =    $dc06     ; 56326 cia1 timer B low byte
+=$dc07			cia1tmbhi      =    $dc07     ; 56327 cia1 timer B high byte
+=$dc08			cia1todten     =    $dc08     ; 56328 cia1 time of day clock seconds/10
+=$dc09			cia1todsec     =    $dc09     ; 56329 cia1 time of day clock seconds
+=$dc0a			cia1todmin     =    $dc0a     ; 56330 cia1 time of day clock minutes
+=$dc0b			cia1todhrs     =    $dc0b     ; 56331 cia1 time of day clock hours
+=$dc0c			cia1sdr        =    $dc0c     ; 56332 cia1 serial data port
+=$dc0d			cia1icr        =    $dc0d     ; 56333 cia1 Interupt control register
+=$dc0e			cia1cra        =    $dc0e     ; 56334 cia1 control register A
+=$dc0f			cia1crb        =    $dc0f     ; 56335 cia1 control register B
+=$dd00			cia2           =    $dd00     ; 56576 cia2 base address
+=$dd00			cia2pra        =    $dd00     ; 56576 cia2 dataport A
+=$dd01			cia2prb        =    $dd01     ; 56577 cia2 dataport B
+=$dd02			cia2ddra       =    $dd02     ; 56578 cia2 data direction A
+=$dd03			cia2ddrb       =    $dd03     ; 56579 cia2 data direction B
+=$dd04			cia2tmalo      =    $dd04     ; 56580 cia2 timer A low byte
+=$dd05			cia2tmahi      =    $dd05     ; 56581 cia2 timer A high byte
+=$dd06			cia2tmblo      =    $dd06     ; 56582 cia2 timer B low byte
+=$dd07			cia2tmbhi      =    $dd07     ; 56583 cia2 timer B high byte
+=$dd08			cia2todten     =    $dd08     ; 56584 cia2 time of day clock seconds/10
+=$dd09			cia2todsec     =    $dd09     ; 56585 cia2 time of day clock seconds
+=$dd0a			cia2todmin     =    $dd0a     ; 56586 cia2 time of day clock minutes
+=$dd0b			cia2todhrs     =    $dd0b     ; 56587 cia2 time of day clock hours
+=$dd0c			cia2sdr        =    $dd0c     ; 56588 cia2 serial data port
+=$dd0d			cia2icr        =    $dd0d     ; 56589 cia2 Interupt control register
+=$dd0e			cia2cra        =    $dd0e     ; 56590 cia2 control register A
+=$dd0f			cia2crb        =    $dd0f     ; 56501 cia2 control register B
+=$e000			kernalrom      =    $e000     ; 57344 start of kernal rom
+=$ea31			irq            =    $ea31     ; 59953 irq entry point
+=$03			bstop          =    $03       ;  03 [STOP],     [CTRL]-[C]
+=$05			bwhite         =    $05       ;  05 [CTRL]+[2], [CTRL]-[E], Set colour to WHITE
+=$08			block          =    $08       ;  08 Disable char map switch with [SHIFT]+[C=]
+=$09			bunlock        =    $09       ;  09 Enabled char map switch with [SHIFT]+[C=]
+=$0d			bcarret        =    $0d       ;  11 [RETURN]
+=$0e			btext          =    $0e       ;  14 CTRL]-[N] select Upper/lowercase charset
+=$11			bcrsdn         =    $11       ;  17 [CRS-D]           Cursor DOWN 1 line
+=$12			brevcol        =    $12       ;  18 [CTRL]+[9]        REVERSE VIDEO ON
+=$13			bhome          =    $13       ;  19 [HOME]            Cursor HOME
+=$14			bdelete        =    $14       ;  20 [DELETE]          Delete 1 char
+=$1c			bred           =    $1c       ;  28 [CTRL]+[3]        Set colour to RED
+=$1d			bcuright       =    $1d       ;  29 [CRS-R]           Cursor RIGHT
+=$1e			bgreen         =    $1e       ;  30 [CTRL]+[6]        Set colour to GREEN
+=$1f			bblue          =    $1f       ;  31 [CTRL]+[7]        Set colour to BLUE
+=$81			borange        =    $81       ; 129 [C=]+[1]          Set colour to ORANGE
+=$85			f1key          =    $85       ; 133 [F1]
+=$86			f2key          =    $86       ; 134 [F2]
+=$87			f3key          =    $87       ; 135 [F3]
+=$88			f4key          =    $88       ; 136 [F4]
+=$89			f5key          =    $89       ; 137 [F5]
+=$8a			f6key          =    $8a       ; 138 [F6]
+=$8b			f7key          =    $8b       ; 139 [F7]
+=$8c			f8key          =    $8c       ; 140 [F8]
+=17			dcurkey        =    17
+=145			ucurkey        =    145
+=29			rcurkey        =    29
+=157			lcurkey        =    157
+=95			larrowkey      =    95
+=94			uarrowkey      =    94
+=19			homekey        =    19
+=147			clearkey       =    147
+=20			delkey         =    20
+=148			inskey         =    148
+=$8d			bcarret1       =    $8d       ; 141 [SHIFT]+[RETURN]
+=$8e			bgraph         =    $8e       ; 142 select Uppercase+graphics charset
+=$90			bblack         =    $90       ; 144 [CTRL]+[1]        Set colour to BLACK
+=$91			bcuup          =    $91       ; 145 [SHIFT]+[CRS-D]   cursor UP 1 line
+=$92			brevoff        =    $92       ; 146 [CTRL]+[0]        REVERSE VIDEO OFF
+=$93			bclear         =    $93       ; 147 [SHIFT]+[HOME]    CLEAR SCREEN
+=$94			binsert        =    $94       ; 148 [SHIFT]+[DELETE]  INSERT a char
+=$95			bbrown         =    $95       ; 149 [C=]+[2]          Set colour to BROWN
+=$96			bltred         =    $96       ; 150 [C=]+[3]          Set colour to PINK
+=$97			bdkgrey        =    $97       ; 151 [C=]+[4]          Set colour to DARK GREY
+=$98			bmdgrey        =    $98       ; 152 [C=]+[5]          Set colour to MEDIUM GREY
+=$99			bltgreen       =    $99       ; 153 [C=]+[6]          Set colour to LIGHT GREEN
+=$9a			bltblue        =    $9a       ; 154 [C=]+[7]          Set colour to LIGHT BLUE
+=$9b			bltgrey        =    $9b       ; 155 [C=]+[8]          Set colour to LIGHT GREY
+=$9c			bmagenta       =    $9c       ; 156 [CTRL]+[5]        Set colour to MAGENTA
+=$9d			bculeft        =    $9d       ; 157 [SHIFT]+[CRS-R]   cursor RIGHT 1 pos
+=$9e			byellow        =    $9e       ; 158 [CTRL]+[8]        Set colour to YELLOW
+=$9f			bcyan          =    $9f       ; 159 [CTRL]+[4]        Set colour to CYAN
+=$a0			bspace1        =    $a0       ; 169                   space
+=$e0			bspace2        =    $e0       ; 224                   space
+=$0			cnoir          =    $0
+=$1			cblanc         =    $1
+=$2			crouge         =    $2
+=$3			cocean         =    $3
+=$4			cmauve         =    $4
+=$5			cvert          =    $5
+=$6			cbleu          =    $6
+=$7			cjaune         =    $7
+=$8			corange        =    $8
+=$9			cbrun          =    $9
+=$a			crose          =    $a
+=$b			cgrisfonce     =    $b
+=$c			cgrismoyen     =    $c
+=$b			cgris0         =    $b
+=$c			cgris1         =    $c
+=$d			cvertpale      =    $d
+=$e			cbleupale      =    $e
+=$f			cgrispale      =    $f
+=$f			cgris3          =    $f
+=$0			cblack         =    $0
+=$1			cwhite         =    $1
+=$2			cred           =    $2
+=$3			ccyan          =    $3
+=$4			cpurple        =    $4
+=$5			cgreen         =    $5
+=$6			cblue          =    $6
+=$7			cyellow        =    $7
+=$9			cbrown         =    $9
+=$a			clightred      =    $a
+=$b			cdarkgray      =    $b
+=$c			cmidgray       =    $c
+=$d			clightgreen    =    $d
+=$e			clightblue     =    $e
+=$f			clightgray     =    $f
+=$00			vnoir          =    %00000000
+=$00			vblack         =    %00000000
+=$01			vblanc         =    %00000001
+=$01			vwhite         =    %00000001
+=$02			vrouge         =    %00000010
+=$02			vred           =    %00000010
+=$03			vocean         =    %00000011
+=$03			vcyan          =    %00000011
+=$04			vmauve         =    %00000100
+=$04			vpurple        =    %00000100
+=$05			vvert          =    %00000101
+=$05			vgreen         =    %00000101
+=$06			vbleu          =    %00000110
+=$06			vblue          =    %00000110
+=$07			vjaune         =    %00000111
+=$07			vyellow        =    %00000111
+=$08			vorange        =    %00001000
+=$09			vbrun          =    %00001001
+=$09			vbrown         =    %00001001
+=$0a			vrose          =    %00001010
+=$0a			vpink          =    %00001010
+=$0b			vgris          =    %00001011
+=$0b			vgray          =    %00001011
+=$0b			vgrey          =    %00001011
+=$0c			vgris1         =    %00001100
+=$0c			vgray1         =    %00001100
+=$0c			vgrey1         =    %00001100
+=$0d			vvert1         =    %00001101
+=$0d			vgreen1        =    %00001101
+=$0e			vbleu1         =    %00001110
+=$0e			vblue1         =    %00001110
+=$0f			vgris2         =    %00001111
+=$0f			vgray2         =    %00001111
+=$0f			vgrey2         =    %00001111
+=$e1d4			setprms=$e1d4  ; Set parameters for LOAD, SAVE, and verify
+=$ed09			stalk=$ed09    ; Send Talk command to serial bus.
+=$ed0c			slisten=$ed0c  ; Send LISTEN command to serial bus.
+=$ed40			sflush=$ed40   ; Flush serial bus output cache at memory address $0095, to
+=$edb9			slisten2=$edb9 ; Send LISTEN secondary addressto serial bus.
+=$edb9			stalk2=$edb9  ; Send TALK secondary addressto serial bus.
+=$eddd			sbout=$eddd    ; Write byte to serial bus.
+=$edef			sutalk=$edef   ; Send UNTalk command to serial bus.
+=$edfe			sulisten=$edfe ; Send UNLISTEN command to serial bus.
+=$ee85			sclkhigh=$ee85 ; Set CLOCK OUT to High
+=$ee8e			sclklow=$ee8e  ; Set CLOCK OUT to low
+=$ee97			sdathigh=$ee97 ; Set DATA OUT to High
+=$eea0			sdatlow=$eea0  ; Set DATA OUT to low
+=$eea9			sclkdta=$eea9  ; Read CLOCK IN and DATA IN.
+=$f1ad			sbread=$f1ad   ; Read one byte from serial port.
+=$f237			sstdin=$F237   ; Define serial bus as standard input; do not send TALK
+=$f279			sstdout=$F279  ; Define serial bus as standard output; do not send LISTEN
+=$f3d5			sfopen=$F3D5   ; Open file on serial bus; do not send file name if secondary
+=$f528			sutclose=$F528 ; Send UNTALK and CLOSE command to serial bus.
+=$f63f			sulclose=$F63F ; Send UNLISTEN and CLOSE command to serial bus.
+=$f642			sfclose=$F642  ; Close file on serial bus; do not send CLOSE secondary address
+=$fe21			stimeout=$FE21 ; Unknown. (Set serial bus timeout.)
+=$ffa5			acptr=$ffa5    ; jmp $ee13 Recoit un caractere provenant du port serie
+=$ffc6			chkin=$ffc6    ; jmp ($031e) Define an input channel.
+=$ffc9			chkout=$ffc9   ; jmp ($0320) Define an output channel.
+=$ffcf			chrin=$ffcf    ; jmp ($0324) Get a character from the input channel
+=$ffd2			chrout=$ffd2   ; jmp ($0326) Output a character
+=$ff81			cint=$ff81     ; jsr $e518 Initialize the screen editor and vic-ii chip
+=$ffa8			ciout=$ffa8    ; jmp $eddd Transmit a byte over the serial bus
+=$ffe7			clall=$ffe7    ; jmp ($032c) Close all open files
+=$ffc3			close=$ffc3    ; jmp ($031c) Close a logical file
+=$ffcc			clrchn=$ffcc   ; jmp ($0322) - Clear all i/o channels.
+=$ffe4			getin=$ffe4    ; jmp ($032a) Get a character.
+=$fff3			iobase=$fff3   ; jmp $e500 Define i/o memory page
+=$ff84			ioinit=$ff84   ; ($fda3) Initialize i/o devices.
+=$ffb1			listen=$ffb1   ; jmp ($ed0c) Command a device on the serial bus to listen.
+=$ffd5			load=$ffd5     ; jmp $f4e9 Load device to RAM.
+=$ff9c			membot=$ff9c   ; jmp $fe34 Get/set bottom of memory.
+=$ff99			memtop=$ff99   ; jmp $fe25 Get/Set top of ram
+=$ffc0			open=$ffc0     ; jmp ($031a) Open a logical file
+=$fff0			plot=$fff0     ; jmp $e50a Set or retrieve cursor location x=column, y=line
+=$ff87			ramtas=$ff87   ; ($fd50) Initialise ram, tape buffer and screen.
+=$ffde			rdtim=$ffde    ; jmp $f6dd Read system clock
+=$ffb7			readst=$ffb7   ; jmp $fe07 Read i/o status word
+=$ff8a			restor=$ff8a   ; jmp $fd15 Restore default I/O vectors.
+=$ffd8			save=$ffd8     ; jmp $f5dd Save memory to a device.
+=$ff9f			scnkey=$ff9f   ; jmp $ea87 Scan the keyboard
+=$ffed			screen=$ffed   ; jmp $e505 Return screen format
+=$ff93			second=$ff93   ; jmp $edb9 Send secondary address after listen
+=$ffba			setlfs=$ffba   ; jmp $fe00 Set up a logical file
+=$ff90			setmsg=$ff90   ; jmp $fe18 Set kernal message output flag
+=$ffbd			setnam=$ffbd   ; jmp $fdf9 Set up file name
+=$ffdb			settim=$ffdb   ; jmp $f6e4 Set the system clock.
+=$ffa2			settmo=$ffa2   ; jmp $fe21 Set ieee bus card timeout flag
+=$ffe1			stop=$ffe1     ; jmp ($0328) Check if stop key is pressed.
+=$ffb4			talk=$ffb4     ; jmp $ed09 Command a device on the serial bus to talk
+=$ff96			tksa=$ff96     ; jmp $edc7 Send a secondary address to a device commanded to talk
+=$ffea			udtim=$ffea    ; jmp $f69b Update the system clock
+=$ffae			unlsn=$ffae    ; jmp $edfe Send an unlisten command
+=$ffab			untlk=$ffab    ; jmp $edef Send an untalk command
+=$ff8d			vector=$ff8d   ; jmp $fd1a Read/set I/O vectors.
+=$e043			kd_poly1       =    $e043
+=$e059			kd_poly2       =    $e059
+=$e08d			kd_rmulc       =    $e08d       ;
+=$e092			kd_raddc       =    $e092       ;
+=$e097			kd_rnd         =    $e097
+=$e12a			kd_sys         =    $e12a
+=$e156			kd_save        =    $e156
+=$e165			kd_verify      =    $e165
+=$e168			kd_load        =    $e168
+=$f1ca			kd_chrout      =    $f1ca
+=$ff81			kcint          =    cint           ;   , init vic + ecran.
+=$ff84			kioinit        =    ioinit         ;   , init i/o dev.
+=$ff87			kramtas        =    ramtas         ;   , test de memoire.
+=$ffa8			kciout         =    ciout          ;a  ,tx byte  acia
+=$ff8a			krestor        =    restor         ;   , set ram plafond
+=$ff8d			kvector        =    vector         ;
+=$ff90			ksetmsg        =    setmsg         ;a  , set sys. msg. out
+=$ff93			ksecond        =    second         ;a  , tx adresse sec.
+=$ff96			ktksa          =    tksa           ;a  , talk adresse sec.
+=$ff99			kmemtop        =    memtop         ; yx, (c) get mem high
+=$ff9c			kmembot        =    membot         ; yx, (c) get mem low
+=$ff9f			kscankey       =    scnkey         ;   , scan clavier
+=$ffa2			ksettmo        =    settmo         ;a  , set ieee timeout
+=$ffa5			kacptr         =    acptr          ;a  ,rx serie.
+=$ffab			kuntlk         =    untlk          ;   , iec-cmc stop talk
+=$ffae			kunlsn         =    unlsn          ;   , iec-cmd stop lsn
+=$ffb1			klisten        =    listen         ;a  , iec-cmd dev ecout
+=$ffb4			ktalk          =    talk           ;a  , iec-cmd dev parle
+=$ffb7			kreadst        =    readst         ;a  , lecture i/o stats
+=$ffba			ksetlfs        =    setlfs         ;ayx, init fich logi.
+=$ffbd			ksetnam        =    setnam         ;ayx, init num.nom.fich
+=$ffc0			kopen          =    open           ;axy, ouvre fich-nom
+=$ffc3			kclose         =    close          ;a  , ferme fichier #a.
+=$ffc6			kchkin         =    chkin          ;  x,open canal in.
+=$ffc9			kchkout        =    chkout         ;  x,open canal out
+=$ffcc			kclrchn        =    clrchn         ;   , ferme canaux i/o.
+=$ffcf			kchrin         =    chrin          ;a  ,recup. un car.
+=$ffd2			kchrout        =    chrout         ;a  ,sort un car.
+=$ffd5			kload          =    load           ;ayx, dev->ram
+=$ffd8			ksave          =    save           ;   , sauve mem->dev
+=$ffdb			ksettim        =    settim         ;axy, init sysclock
+=$ffde			krdtim         =    rdtim          ;axy, lecture sysclock
+=$ffe1			kstop          =    stop           ;a  , ret. stopkey stat
+=$ffe4			kgetin         =    getin          ;a  , recup. car. #dev.
+=$ffe7			kclall         =    clall          ;   , ferme fichiers.
+=$ffea			kudtim         =    udtim          ;   , maj sysclock
+=$ffed			kscreen        =    screen         ; yx, get format ecran
+=$fff0			kplot          =    plot           ; yx, (c) get csr pos.
+=$fff3			kiobase        =    iobase         ; yx, def. i/o mem page
+=$e39a			k_echostartup  =    $e39a
+=$e716			k_putch        =    $e716; 52) Print a character.           ;a--;---; a= char
+=$e7a0			k_cls          =    $e7a0
+=$e87c			k_cursordown   =    $e87c
+=$e8ea			k_scrollup     =    $e8ea
+=$e94e			k_home         =    $e94e
+=$e965			k_insertline   =    $e965
+=$e9c8			k_screlldown   =    $e9c8
+=$ed0c			k_devsndlstn   =    $ed0c; 55) Send 'LISTEN'>IEEE/Serial.   ;a--;---; a=dev #
+=$ee13			k_ieeein       =    $ee13; 60) Input from IEEE/Serial.      ;---;a--; a=Data byte
+=$eef6			k_devsndutalk  =    $eef6; 58) Send 'UNTALK'>IEEE/Serial.   ;---;---;
+=$ef04			k_devsndulstn  =    $ef04; 59) Send 'UNLISTEN'>IEEE/Serial. ;---;---;
+=$f12f			k_putsysmsg    =    $f12f; 53) Print system message.        ;--y;---; y=msg offset
+=$f291			k_cloself      =    $f291; 61) Close logical file .         ;a--;---; a=file #
+=$f49e			k_loadsub      =    $f49e; 63) LOAD subroutine.             ;axy;---; a=# start=yyxx
+=$f5af			k_prnsrch      =    $f5af; 64) Print SEARCHING if imm mode. ;---;---;
+=$f5b3			k_echosearch   =    $f5b3; 64b) Skipping test part of 64.   ;---;---;
+=$f5c1			k_prnfnam      =    $f5c1; 65) Print filename.              ;---;---;
+=$f6ed			k_stop         =    $f6ed; 62) Check for STOP key.          ;---;---; z=1 pressed
+=$f7ea			k_gettaphdblk  =    $f7ea; 66) Find a tape hdr blk.         ;a--;---; a=len
+=$f7ea			k_fndtaphdblk  =    $f7ea; 67) Find any tape hdr blk.       ;---;---;
+=$f817			k_waittapplay  =    $f817; 68) Press PLAY... (wait)         ;---;---;
+=$f841			k_rdtape2buff  =    $f841; 69) Read tape to buffer.         ;---;---;
+=$f847			k_readtape     =    $f847; 70) Read tape.                   ;---;---;
+=$f864			k_wrbuff2tape  =    $f864; 71) write buffer to tape.        ;---;---;
+=$f869			k_wrtape       =    $f869; 72) write tape.                  ;a--;---; a=ldr len
+=$fb8e			k_resettapeio  =    $fb8e; 73) Reset tape I/O.              ;---;---;
+=$fcbd			k_setintvect   =    $fcbd; 74) set interupt vector.         ;---;---;
+=$fce2			k_coldreset    =    $fce2; 75) Power on reset.              ;---;---;
+=$fce2			k_coldstart    =    $fce2; 75) Power on reset.              ;---;---;
+=$fce2			k_coldboot     =    $fce2; 75) Power on reset.              ;---;---;
+=$fe66			k_warmreset    =    $fe66;     Warm resetstart
+=$fe66			k_warmboot     =    $fe66;     Warm resetstart
+=$fe66			k_warmstart    =    $fe66;     Warm resetstart
+=$ff93			k_devsndaddr2  =    $ff93; 56) Send second address.         ;a--;---; a=SAor#$60
+=$5f			arrowleft      =    $5f
+=$06			ctrl_al        =    $06
+=$5f			escape         =    $5f
+=$06			ctrl_escape    =    $06
+=$a9			pound          =    $a9
+=$13			home           =    $13
+=$93			clear          =    $93
+=$5e			uparrow        =    $5e
+=$de			pisign         =    $de
+=$03			runstop        =    $03
+=$11			cursd          =    $11
+=$91			cursu          =    $91
+=$1d			cursr          =    $1d
+=$9d			cursl          =    $9d
+=$85			key_f1         =    $85
+=$86			key_f3         =    $86
+=$87			key_f5         =    $87
+=$88			key_f7         =    $88
+=$89			key_f2         =    $89
+=$8a			key_f4         =    $8a
+=$8b			key_f6         =    $8b
+=$8c			key_f8         =    $8c
+=$0d			enter          =    $0d
+=$8d			comd_enter     =    $8d
+=$41			key_a          =    $41
+=$42			key_b          =    $42
+=$43			key_c          =    $43
+=$44			key_d          =    $44
+=$45			key_e          =    $45
+=$46			key_f          =    $46
+=$47			key_g          =    $47
+=$48			key_h          =    $48
+=$49			key_i          =    $49
+=$4a			key_j          =    $4a
+=$4b			key_k          =    $4b
+=$4c			key_l          =    $4c
+=$4d			key_m          =    $4d
+=$4e			key_n          =    $4e
+=$4f			key_o          =    $4f
+=$50			key_p          =    $50
+=$51			key_q          =    $51
+=$52			key_r          =    $52
+=$53			key_s          =    $53
+=$54			key_t          =    $54
+=$55			key_u          =    $55
+=$56			key_v          =    $56
+=$57			key_w          =    $57
+=$58			key_x          =    $58
+=$59			key_y          =    $59
+=$5a			key_z          =    $5a
+=$c1			shift_a        =    $c1
+=$c2			shift_b        =    $c2
+=$c3			shift_c        =    $c3
+=$c4			shift_d        =    $c4
+=$c5			shift_e        =    $c5
+=$c6			shift_f        =    $c6
+=$c7			shift_g        =    $c7
+=$c8			shift_h        =    $c8
+=$c9			shift_i        =    $c9
+=$ca			shift_j        =    $ca
+=$cb			shift_k        =    $cb
+=$cc			shift_l        =    $cc
+=$cd			shift_m        =    $cd
+=$ce			shift_n        =    $ce
+=$cf			shift_o        =    $cf
+=$d0			shift_p        =    $d0
+=$d1			shift_q        =    $d1
+=$d2			shift_r        =    $d2
+=$d3			shift_s        =    $d3
+=$d4			shift_t        =    $d4
+=$d5			shift_u        =    $d5
+=$d6			shift_v        =    $d6
+=$d7			shift_w        =    $d7
+=$d8			shift_x        =    $d8
+=$d9			shift_y        =    $d9
+=$da			shift_z        =    $da
+=$01			ctrl_a         =    $01
+=$02			ctrl_b         =    $02
+=$03			ctrl_c         =    $03
+=$04			ctrl_d         =    $04
+=$05			ctrl_e         =    $05
+=$06			ctrl_f         =    $06
+=$07			ctrl_g         =    $07
+=$08			ctrl_h         =    $08
+=$09			ctrl_i         =    $09
+=$0a			ctrl_j         =    $0a
+=$0b			ctrl_k         =    $0b
+=$0c			ctrl_l         =    $0c
+=$0d			ctrl_m         =    $0d
+=$0d			key_enter      =    $0d
+=$0e			ctrl_n         =    $0e
+=$0f			ctrl_o         =    $0f
+=$10			ctrl_p         =    $10
+=$11			ctrl_q         =    $11
+=$12			ctrl_r         =    $12
+=$13			ctrl_s         =    $13
+=$14			ctrl_t         =    $14
+=$15			ctrl_u         =    $15
+=$16			ctrl_v         =    $16
+=$17			ctrl_w         =    $17
+=$18			ctrl_x         =    $18
+=$19			ctrl_y         =    $19
+=$1a			ctrl_z         =    $1a
+=$b0			comd_a         =    $b0
+=$bf			comd_b         =    $bf
+=$bc			comd_c         =    $bc
+=$ac			comd_d         =    $ac
+=$b1			comd_e         =    $b1
+=$bb			comd_f         =    $bb
+=$a5			comd_g         =    $a5
+=$b4			comd_h         =    $b4
+=$a2			comd_i         =    $a2
+=$b5			comd_j         =    $b5
+=$a1			comd_k         =    $a1
+=$b6			comd_l         =    $b6
+=$a7			comd_m         =    $a7
+=$aa			comd_n         =    $aa
+=$b9			comd_o         =    $b9
+=$af			comd_p         =    $af
+=$ab			comd_q         =    $ab
+=$b2			comd_r         =    $b2
+=$ae			comd_s         =    $ae
+=$a3			comd_t         =    $a3
+=$b8			comd_u         =    $b8
+=$be			comd_v         =    $be
+=$b3			comd_w         =    $b3
+=$bd			comd_x         =    $bd
+=$b7			comd_y         =    $b7
+=$ad			comd_z         =    $ad
+=0			kerr00         =    0    ; routine ended by the stop key.
+=1			kerr01         =    1    ; too many files open.
+=2			kerr02         =    2    ; file already open.
+=3			kerr03         =    3    ; file not open.
+=4			kerr04         =    4    ; file not found.
+=5			kerr05         =    5    ; device not present.
+=6			kerr06         =    6    ; file is not an input file.
+=7			kerr07         =    7    ; file is not an output file.
+=8			kerr08         =    8    ; file name is missing.
+=9			kerr09         =    9    ; illegal device number.
+=240			kerrf0         =    240  ; top-of-memory change rs-232 buffer allocation.
+
+;******  Return to file: p027ex03.asm
+
+
+;******  Processing file: /Users/Locals/C64/00-usbkey32go/d-00-64tass-src/lib/map-c64-vicii.asm
+
+=$0400			viciiscn    =   $0400
+=$0400			viciiscn0   =   $0400
+=$04f0			viciiscn1   =   $04f0
+=$05e0			viciiscn2   =   $05e0
+=$06d0			viciiscn3   =   $06d0
+=$d000			vic = $d000			; VicII C64 memorymap base address
+=53248			vicsprt0x = vic+$00	; $d000, 53248 Sprt 0 Horizontal position (X)
+=53249			vicsprt0y = vic+$01	; $d001, 53249 Sprt 0 Vertical position (Y)
+=53250			vicsprt1x = vic+$02	; $d002, 53250 Sprt 1 Horizontal position (X)
+=53251			vicsprt1y = vic+$03	; $d003, 53251 Sprt 1 Vertical position (Y)
+=53252			vicsprt2x = vic+$04	; $d004, 53252 Sprt 2 Horizontal position (X)
+=53253			vicsprt2y = vic+$05	; $d005, 53253 Sprt 2 Vertical position (Y)
+=53254			vicsprt3x = vic+$06	; $d006, 53254 Sprt 3 Horizontal position (X)
+=53255			vicsprt3y = vic+$07	; $d007, 53255 Sprt 3 Vertical position (Y)
+=53256			vicsprt4x = vic+$08	; $d008, 53256 Sprt 4 Horizontal position (X)
+=53257			vicsprt4y = vic+$09	; $d009, 53257 Sprt 4 Vertical position (Y)
+=53258			vicsprt5x = vic+$0a	; $d00a, 53258 Sprt 5 Horizontal position (X)
+=53259			vicsprt5y = vic+$0b	; $d00b, 53259 Sprt 5 Vertical position (Y)
+=53260			vicsprt6x = vic+$0c	; $d00c, 53260 Sprt 6 Horizontal position (X)
+=53261			vicsprt6y = vic+$0d	; $d00d, 53261 Sprt 6 Vertical position (Y)
+=53262			vicsprt7x = vic+$0e	; $d00e, 53262 Sprt 7 Horizontal position (X)
+=53263			vicsprt7y = vic+$0f	; $d00f, 53263 Sprt 7 Vertical position (Y)
+=53264			vicspxmsb = vic+$10	; $D010, 53264
+=53265			vicctrl0v  = vic+$11	; $d011, 53265
+=53265			vicmiscfnc = vicctrl0v
+=53266			vicraster = vic+$12	; $d012, 53266	     	|b7|b6|b5|b4|b3|b2|b1|b0|
+=53267			viclpenhp = vic+$13	; $d013, 53267	     	|b7|b6|b5|b4|b3|b2|b1|b0|
+=53268			viclpenvp = vic+$14	; $d014, 53268	     	|b7|b6|b5|b4|b3|b2|b1|b0|
+=53269			vicsprctl = vic+$15	; $d015, 53269	     	|s7|s6|s5|s4|s3|s2|s1|s0|
+=53270			vicctrl1h = vic+$16	; $d016, 53270
+=53271			vicsprtexv = vic+$17	; $d017, 53271	     |s7|s6|s5|s4|s3|s2|s1|s0|
+=53272			vicmemptr  = vic+$18	; $d018, 53272
+=53273			vicirqreg  = vic+$19	; $d019, 53273
+=53274			vicirqena  = vic+$1a	; $d01a, 53274
+=53275			vicsprtprio = vic+$1b 	; $d01b, 53275		|s7|s6|s5|s4|s3|s2|s1|s0|
+=53276			vicsprtmcol = vic+$1c 	; $d01c, 53276		|s7|s6|s5|s4|s3|s2|s1|s0|
+=53277			vicsprtexh = vic+$1d 	; $d01d, 53277		|s7|s6|s5|s4|s3|s2|s1|s0|
+=53278			vicsprscol = vic+$1e 	; $d01e, 53278		|s7|s6|s5|s4|s3|s2|s1|s0|
+=53279			vicsprbakcol = vic+$1f ; $d01f, 53279		|s7|s6|s5|s4|s3|s2|s1|s0|
+=53280			vicbordcol = vic+$20 	; $d020, 53280		|--|--|--|--|c3|c2|c1|c0|
+=53281			vicbackcol  = vic+$21 	; $d021, 53281
+=53281			vicback0col = vic+$21 	; $d021, 53281		|--|--|--|--|c3|c2|c1|c0|
+=53281			vicbackcol0 = vic+$21 	; $d021, 53281		|--|--|--|--|c3|c2|c1|c0|
+=53282			vicback1col = vic+$22 	; $d022, 53282		|--|--|--|--|c3|c2|c1|c0|
+=53282			vicbackcol1 = vic+$22 	; $d022, 53282		|--|--|--|--|c3|c2|c1|c0|
+=53283			vicback2col = vic+$23 	; $d023, 53283		|--|--|--|--|c3|c2|c1|c0|
+=53283			vicbackcol2 = vic+$23 	; $d023, 53283		|--|--|--|--|c3|c2|c1|c0|
+=53284			vicback3col = vic+$24 	; $d024, 53284		|--|--|--|--|c3|c2|c1|c0|
+=53284			vicbackcol3 = vic+$24 	; $d024, 53284		|--|--|--|--|c3|c2|c1|c0|
+=53285			vicsprtmcol0 = vic+$25 	; $d025, 53285		|--|--|--|--|c3|c2|c1|c0|
+=53286			vicsprtmcol1 = vic+$26 	; $d026, 53286		|--|--|--|--|c3|c2|c1|c0|
+=53287			vicsprt0col = vic+$27 	; $d027, 53287		|--|--|--|--|c3|c2|c1|c0|
+=53288			vicsprt1col = vic+$28 	; $d028, 53288		|--|--|--|--|c3|c2|c1|c0|
+=53289			vicsprt2col = vic+$29 	; $d029, 53289		|--|--|--|--|c3|c2|c1|c0|
+=53290			vicsprt3col = vic+$2a 	; $d02a, 53290		|--|--|--|--|c3|c2|c1|c0|
+=53291			vicsprt4col = vic+$2b 	; $d02b, 53291		|--|--|--|--|c3|c2|c1|c0|
+=53292			vicsprt5col = vic+$2c 	; $d02c, 53292		|--|--|--|--|c3|c2|c1|c0|
+=53293			vicsprt6col = vic+$2d 	; $d02d, 53293		|--|--|--|--|c3|c2|c1|c0|
+=53294			vicsprt7col = vic+$2e 	; $d02e, 53294		|--|--|--|--|c3|c2|c1|c0|
+
+;******  Return to file: p027ex03.asm
+
+
+;******  Processing file: /Users/Locals/C64/00-usbkey32go/d-00-64tass-src/lib/map-c64-basic2.asm
+
+=144			b_black         =   144  ;0,  ctrl-1
+=5			b_white         =   5    ;1,  ctrl-2
+=28			b_red           =   28   ;2,  ctrl-3
+=159			b_cyan          =   159  ;3,  ctrl-4
+=156			b_purple        =   156  ;4,  ctrl-5
+=30			b_green         =   30   ;5,  ctrl-6
+=31			b_blue          =   31   ;6,  ctrl-7
+=158			b_yellow        =   158  ;7,  ctrl-8
+=129			b_orange        =   129  ;8,  C=-1
+=149			b_brown         =   149  ;9,  C=-2
+=150			b_ltred         =   150  ;10, C=-3
+=155			b_gray3         =   155  ;11, C=-4
+=155			b_grey3         =   155  ;11, C=-4
+=152			b_gray2         =   152  ;12, C=-5
+=152			b_grey2         =   152  ;13, C=-5
+=153			b_ltgreen       =   153  ;13, C=-6
+=154			b_ltblue        =   154  ;14, C=-7
+=151			b_gray1         =   151  ;15, C=-8
+=151			b_grey1         =   151  ;15, C=-8
+=144			b_noir          =   144  ;0,  ctrl-1
+=5			b_blanc         =   5    ;1,  ctrl-2
+=28			b_rouge         =   28   ;2,  ctrl-3
+=156			b_mauve         =   156  ;4,  ctrl-5
+=30			b_vert          =   30   ;5,  ctrl-6
+=31			b_bleu          =   31   ;6,  ctrl-7
+=158			b_jaune         =   158  ;7,  ctrl-8
+=149			b_brun          =   149  ;9,  C=-2
+=150			b_rose          =   150  ;10, C=-3
+=155			b_gris3         =   155  ;11, C=-4
+=155			b_grisf         =   155  ;11, C=-4
+=152			b_gris2         =   152  ;12, C=-5
+=152			b_grism         =   152  ;12, C=-5
+=153			b_vert2         =   153  ;13, C=-6
+=153			b_vertp         =   153  ;13, C=-6
+=154			b_bleu2         =   154  ;14, C=-7
+=154			b_bleup         =   154  ;14, C=-7
+=151			b_gris1         =   151  ;15, C=-8
+=151			b_grisp         =   151  ;15, C=-8
+=151			b_gris          =   151  ;15, C=-8
+=18			b_rvs_on       =    18   ;    ctrl-9
+=146			b_rvs_off      =    146  ;    ctrl-0
+=14			b_lowercase    =    14
+=142			b_uppercase    =    142
+=145			b_crsr_up      =    145
+=17			b_crsr_down    =    17
+=157			b_crsr_left    =    157
+=29			b_crsr_right   =    29
+=19			b_home         =    19
+=147			b_clr_home     =    147
+=20			b_insert       =    20
+=141			b_shft_ret     =    141
+=148			b_delete       =    148
+=133			b_f1           =    133
+=137			b_f2           =    137
+=134			b_f3           =    134
+=138			b_f4           =    138
+=135			b_f5           =    135
+=139			b_f6           =    139
+=136			b_f7           =    136
+=140			b_f8           =    140
+=8			b_dis_cmd      =    8
+=9			b_ena_cmd      =    9
+=172			b_ul           =    172
+=187			b_ur           =    187
+=188			b_ll           =    188
+=190			b_lr           =    190
+=182			b_vl           =    182
+=181			b_vr           =    181
+=184			b_bo           =    184
+=185			b_to           =    185
+=$00			b_eot          =    $00
+=$0200			b_inpbuff      =    $0200
+=$0d			b_crlf         =    $0d
+=$20			b_space        =    $20
+=$61			b_fac1         =    $61
+=$69			b_fac2         =    $69
+=$a3bb			b_opentxtspc   = $a3bb ; Open space in BASIC text.   ;a-y;---; Array top $yyaa
+=$a408			b_chkavailmem  = $a408 ; Check available Memory. *1  ;a-y;---; Array top $yyaa
+=$a435			b_outofmem     = $a435 ; ?Out of memory.             ;---;---;
+=$a437			b_errormesg    = $a437 ; Send BASIC error message.   ;a--;---; a = errno
+=$a474			b_warmstart    = $a474 ; Basic warm start.           ;---;---;
+=$a48a			b_chrgetentry  = $a48a ; Main CHRGET entry.          ;---;---;
+=$a49c			b_newline      = $a49c ; Crunch tokens, insert line. ;-x-;---; x = buff len
+=$a52a			b_clrready     = $a52a ; Fix chaining CLR and READY. ;---;---;
+=$a533			b_fixchaining  = $a533 ; Fix chaining.               ;---;---;
+=$a560			b_kbgetline    = $a560 ; Recieve line from keyboard.
+=$a579			b_crunchtkns   = $a579 ; Crunch token. *7            ;-x-;---: x = buff len
+=$a613			b_findline     = $a613 ; Find line in BASIC.         ;ax-;---; strBAS = $xxaa
+=$a642			b_new          = $a642 ; Do NEW                      ;---;---;
+=$a659			b_resetclr     = $a659 ; Reset BASIC and do CLR      ;---;---;
+=$a65e			b_clr          = $a65e ; Do CLR                      ;---;---;
+=$a68e			b_rstchrget    = $a68e ; Rst CHRGET to BASIC start   ;---;a--; strBAS hi
+=$a857			b_continue     = $a857 ; Do CONTINUE.                ;a-y;---; curline $yyaa
+=$a96b			b_getint       = $a96b ; Get int from BASIX text.    ;---;---;
+=$aad3			b_sndcr        = $aad3 ; Send RETURN, LF in scr mode.;---;a--; a = LF
+=$aad7			b_sndcrlf      = $aad7 ; Send RETURN, LINEFEED.      ;---;a--; a = LF
+=$ab1e			b_outstr_ay    = $ab1e ; Print string from $yyaa.    ;a-y;---; sptr = $yyaa
+=$ab1e			b_puts         = b_outstr_ay
+=$ab24			b_outstrprep   = $ab24 ; Print precomputated string. ;a--;---; a = strlen
+=$ab45			b_printqm      = $ab45 ; Print '?'.                  ;---;---;
+=$ab47			b_sendchar     = $ab47 ; Send char in a to device.   ;a--;a--; a = char
+=$abf9			b_intobuff     = $abf9 ; Input characters from std in anf write to buff. at $200.
+=$ad8a			b_frmnum       = $ad8a ; Evaluate numeric expression and/or check for data type mismatch
+=$ad9e			b_evalexpr     = $ad9e ; Evaluate expression.
+=$aefd			b_chk4comma    = $aefd ; Check for coma.             ;---;a--; a = char
+=$aefa			b_chk4lpar     = $aefa ; check for '('.              ;---;a--; a = char
+=$aef7			b_chk4rpar     = $aef7 ; check for ')'.              ;---;a--; a = char
+=$af08			b_syntaxerr    = $af08 ; send 'SYNTAX ERROR'.        ;---;---;
+=$afe6			b_fort         = $afe6 ; FAC1 = FAC1 or FAC2.
+=$afe9			b_fandt        = $afe9 ; FAC1 = FAC1 and FAC2.
+=$b0e7			b_fndfloatvar  = $b0e7 ; find float var by name.     ;---;a-y; addr = $yyaa
+=$b185			b_bumpvaraddr  = $b185 ; Bumb var addr by 2. *31     ;---;a-y; addr = $yyaa
+=$b1aa			b_ftoint       = $b1aa ; FAC1 to word in $aayy       ;---;a-y; imt = $aayy
+=$b1bf			b_float2int    = $b1bf ; FAC1 to int in $64(lsb),$65(msb).
+=$b1d2			b_num2int      = $b1d2 ; Converts float num expr to int in $64(lsb),$65(msb).
+=$b248			b_fcerr        = $b248 ; Print ILLEGAL QUANTITY error message.
+=$b391			b_int2float    = $b391 ; Int to float in Acc#1.      ;---;---;
+=$b3a2			b_ytofac1      = $b3a2 ; Convert int(y) to FAC1.     ;--y;---;
+=$b79e			b_getacc1lsb   = $b79e ; Get Acc#1 LSB in x.         ;---;-x-; x = Acc#1 LSB
+=$b7a1			b_fac1tox      = $b7a1 ; Conv FAC1 to byte in x.     ;---;-x-; x = byte
+=$b7b5			b_str2float    = $b7b5 ; Evaluate str to float (VAL) ;---;---;
+=$b7b9			b_strxy2float  = $b7b9 ; Eval. float from str in xy. ;---;-xy; strptr = $yyxx
+=$b7e9			b_evfint2x     = $b7e9 ; Conv FAC1 to byte in x.     ;---;-x-; x = byte
+=$b7eb			b_getpokeprms  = $b7eb ; Get 2 params for POKE, WAIT.;---;-x-; x = Param2
+=$b7f7			b_getadr       = $b7f7 ; Convert Floating point number to an Unsighed TwoByte Integer.
+=$b849			b_faddh        = $b849 ; FAC1 = FAC1 + 0.5
+=$b850			b_fsub         = $b850 ; FAC1 = FVAR - FAC1.         ;a-y;---; ptr = $yyaa
+=$b853			b_fsubt        = $b853 ; FAC1 = FAC2 - FAC1.         ;---;---;
+=$b867			b_fadd         = $b867 ; FAC1 = FVAR + FAC1.         ;a-y;---; ptr = $yyaa
+=$b867			b_memfloatadd  = $b867 ; Add from memory.            ;a-y;---; ptr = $yyaa
+=$b86a			b_faddt        = $b86a ; FAC1 = FAC2 + FCA1
+=$b86a			b_f2addf1      = $b86a ; FAC1 = FAC2 + FCA1
+=$b947			b_fcomp2       = $b947 ; FAC1 = INV(FAC1) + 1
+=$ba28			b_fmulv        = $ba28 ; FCA1 = FAC1 * FVAR.         ;a-y;---; ptr = $yyaa
+=$ba28			b_memfloatmul  = $ba28 ; Multiply from memory.       ;a-y;---; ptr = $yyaa
+=$ba2b			b_fmult        = $ba2b ; FAC1 = FAC1 * FAC2
+=$ba8c			b_conupk       = $ba8c ; Copy FVAR to FAC2.          ;a-y;---; ptr = $yyaa
+=$bae2			b_mul10        = $bae2 ; FAC1 = FAC1 * 10.
+=$bae2			b_acc1mul10    = $bae2 ; Multiply Acc#1 by 10.       ;---;---; ptr = $yyaa
+=$bafe			B_fdiv10       = $bafe ; FAC1 = FAC1 / 10.
+=$bb0f			b_fdiv         = $bb0f ;
+=$bb0f			b_vdivf        = $bb0f ; FAC1 = FVAR / FAC1.         ;a-y;---; ptr = $yyaa
+=$bb12			b_fdivt        = $bb12 ; FAC1 = FAC2 / FAC1.
+=$bba2			b_movfm        = $bba2 ; Copy FVAR to FAC1.          ;a-y;---; ptr = $yyaa
+=$bba2			b_memvar2acc1  = $bba2 ; Unpack mem var to Acc#1.    ;a-y;---; ptr = $yyaa
+=$bbc7			b_cpfac1tow2   = $bbc7 ; Copy FAC1 to WORK#2 ($5c-$60)
+=$bbca			b_cpfac1tow1   = $bbca ; Copy FAC1 to WORK#1 ($57-$5b)
+=$bbd0			b_cpfac1to49   = $bbd0 ; Copy FAC1 to FORPNT ($49-$4a)
+=$bbd4			b_fac1toaddr   = $bbd4 ; Copy FAC1 to memory.        ;-xy;---; ptr = $yyxx
+=$bbd7			b_cpfac1toxy   = $bbd7 ; Copy Acc#1 to mem location. ;-xy;---; ptr = $yyxx
+=$bbfc			b_movfa        = $bbfc ;
+=$bbfc			b_acc2toacc1   = $bbfc ; Copy Acc#2 to Acc#1.        ;---;---;
+=$bc2b			b_fac1sign     = $bc2b ; Check sign of FAC1
+=$bc39			b_sgn          = $bc39 ; FAC1 = SIGN(FAC1)
+=$bc3c			b_atofac1      = $bc3c ; Convert int a to FAC1       ;a--;---; a = int
+=$bc44			b_int2fac1     = $bc44 ; $62(lsb),$63(msb) int to FAC1
+=$bc58			b_abs          = $bc58 ; FAC1 = ABS(FAC1)
+=$bc5b			b_fcomp        = $bc5b ; FAC1 = FAC1 comp(FVAR).     ;a-y;---; ptr = $yyaa
+=$bc0c			b_movaf        = $bc0c ;
+=$bc0c			b_rndac1ac2    = $bc0c ; Move rnd Acc#1 to Acc#2.    ;---;---;
+=$bc0f			b_urndac1ac2   = $bc0f ; Move unrnd Acc#1 to Acc#2.  ;---;---;
+=$bc1b			b_round        = $bc1b ;
+=$bc1b			b_rndac1       = $bc1b ; Round Acc#1.                ;---;---;
+=$bc9b			b_qint         = $bc9b ; Converts FAC1 to int in FAC1.
+=$bccc			b_int          = $bccc ; FAC1 = INT(FAC1)
+=$bcf3			b_fin          = $bcf3 ; Conv. ascii dec num to FAC1,
+=$bd7e			b_addf1acc     = $bd7e ; Add Acc to FAC1 (a=0-9)     ;a--;---;
+=$bdcd			b_linptr       = $bdcd ; Print fix point value.      ;ax-;---; Value = $xxaa
+=$bdcd			b_putint       = $bdcd ; Print fix point value.      ;ax-;---; Value = $xxaa
+=$bdd7			b_putfloat     = $bdd7 ; Print Acc#1 float.          ;---;---;
+=$bddd			b_fout         = $bddd ;
+=$bddd			b_num2str      = $bddd ; Cnv num to str at $0100. *48;a-y;---; a=#$00, y=#$01
+=$bf71			b_sqr          = $bf71 ; FAC1 = SQRT(FAC1).
+=$bf7b			b_fpwrt        = $bf7b ; FAC1 = FAC1 ^ FAC2.
+=$e059			b_poly2        = $e059 ; Ploynomial evaluation
+=$e3bf			b_initcgt      = $e3bf ; Initialize all Basic zero page fixed value lication.
+=$bdcd			b_axout        = $bdcd ; Print fix point value.      ;ax-;---; Value = $xxaa
+=$e3bf			b_intcgt       = $e3bf ; Initialize all Basic zero page fixed value lication.
+=$bcf3			b_ascflt       = $bcf3 ; Conv. ascii dec num to FAC1,
+=$abf9			b_prompt       = $abf9 ; Input characters from std in anf write to buff. at $200.
+=$0073			b_chrget       = $0073
+=$0079			b_chrgot       = $0079
+=$bddd			b_facasc       = $bddd ; Cnv num to str at $0100. *48;a-y;---; a=#$00, y=#$01
+=$bba2			b_fvtf1        = $bba2 ; Copy FVAR to FAC1.          ;a-y;---; ptr = $yyaa
+=$ab24			b_strout       = $ab24 ; Print precomputated string. ;a--;---; a = strlen
+=$bbca			b_f1t57        = $bbca ; Copy FAC1 to WORK#1 ($57-$5b)
+=$ba28			b_f1xfv        = $ba28 ; Multiply from memory.       ;a-y;---; ptr = $yyaa
+=$bbd4			b_f1tmem       = $bbd4 ; Copy FAC1 to memory.        ;-xy;---; ptr = $yyxx
+=$bae2			b_f1x10        = $bae2 ; Multiply Acc#1 by 10.       ;---;---; ptr = $yyaa
+=$bafe			b_f1d10        = $bafe ; FAC1 = FAC1 / 10.
+=$bc2b			b_sgnf1        = $bc2b ; Check sign of FAC1
+=$bc0c			b_f1tf2        = $bc0c ; Move rnd Acc#1 to Acc#2.    ;---;---;
+=$ba2b			b_f1xf2        = $ba2b ; FAC1 = FAC1 * FAC2
+=$bb0f			b_fvdf1        = $bb0f ; FAC1 = FVAR / FAC1.         ;a-y;---; ptr = $yyaa
+=$ba8c			b_memtf2       = $ba8c ; Copy FVAR to FAC2.          ;a-y;---; ptr = $yyaa
+=$bb12			b_f2df1        = $bb12 ; FAC1 = FAC2 / FAC1.
+=$b867			b_f1pfv        = $b867 ; FAC1 = FAC1 + FVAR.         ;a-y;---; ptr = $yyaa
+=$b853			b_f2sf1        = $b853 ; FAC1 = FAC2 - FAC1.         ;---;---;
+=$b850			b_fvsf1        = $b850 ; FAC1 = FVAR - FAC1.         ;a-y;---; ptr = $yyaa
+=$bd7e			b_f1pacc       = $bd7e ; Add Acc to FAC1 (a=0-9)     ;a--;---;
+=$b86a			b_f1pf2        = $b86a ; FAC1 = FAC2 + FCA1
+=$bf7b			b_expon        = $bf7b ; FAC1 = FAC1 ^ FAC2.
+=$afe9			b_fpand        = $afe9 ; FAC1 = FAC1 and FAC2.
+=$afe6			b_f1orf2       = $afe6 ; FAC1 = FAC1 or FAC2.
+=$bf71			b_sqrtf1       = $bf71 ; FAC1 = SQRT(FAC1).
+=$bccc			b_intf1        = $bccc ; FAC1 = INT(FAC1)
+=$bbc7			b_f1t5c        = $bbc7 ; Copy FAC1 to WORK#2 ($5c-$60)
+=$bc5b			b_f1cfv        = $bc5b ; FAC1 = FAC1 comp(FVAR).     ;a-y;---; ptr = $yyaa
+=$bc5b			b_comp         = $bc5b ; FAC1 = FAC1 comp(FVAR).     ;a-y;---; ptr = $yyaa
+=$b7a1			b_f1tx         = $b7a1 ; Conv FAC1 to byte in x.     ;---;-x-; x = byte
+=$b1aa			b_fltay        = $b1aa ; FAC1 to word in $aayy       ;---;a-y; imt = $aayy
+=$b3a2			b_ytfl1        = $b3a2 ; Convert int(y) to FAC1.     ;--y;---;
+=$e059			b_poly         = $e059 ; Ploynomial evaluation
+
+;******  Return to file: p027ex03.asm
+
+
+;******  Processing file: /Users/Locals/C64/00-usbkey32go/d-00-64tass-src/lib/lib-c64-vicii.asm
+
+.0c08			screendis
+.0c08	08		               php
+.0c09	48		               pha
+.0c0a	ad 11 d0	               lda  $d011
+.0c0d	29 ef		               and  #%11101111
+.0c0f	8d 11 d0	               sta  $d011
+.0c12	68		               pla
+.0c13	28		               plp
+.0c14	60		               rts
+.0c15			screenena
+.0c15	08		               php
+.0c16	48		               pha
+.0c17	ad 11 d0	               lda  $d011
+.0c1a	09 10		               ora  #%00010000
+.0c1c	8d 11 d0	               sta  $d011
+.0c1f	68		               pla
+.0c20	28		               plp
+.0c21	60		               rts
+=8192			bmpram = 8192
+.0c22			victohighres
+.0c22	08		               php
+.0c23	48		               pha
+.0c24	ad 11 d0	               lda  vicmiscfnc
+.0c27	09 20		               ora  #%00100000     ; 32
+.0c29	8d 11 d0	               sta  vicmiscfnc
+.0c2c	ad 18 d0	               lda  vicmemptr
+.0c2f	09 08		               ora  #%00001000     ; $08
+.0c31	8d 18 d0	               sta  vicmemptr
+.0c34	a9 ff		               lda  #$ff           ; 255
+.0c36	85 37		               sta  $0037
+.0c38	a9 1f		               lda  #$1f           ; 31
+.0c3a	85 38		               sta  $0038
+.0c3c	68		               pla
+.0c3d	28		               plp
+.0c3e	60		               rts
+.0c3f			victonormal
+.0c3f	08		               php
+.0c40	48		               pha
+.0c41	ad 11 d0	               lda  vicmiscfnc
+.0c44	29 df		               and  #%11011111     ; 233
+.0c46	8d 11 d0	               sta  vicmiscfnc
+.0c49	ad 18 d0	               lda  vicmemptr
+.0c4c	29 f7		               and  #%11110111     ; $08
+.0c4e	8d 18 d0	               sta  vicmemptr
+.0c51	a9 00		               lda  #$00
+.0c53	85 37		               sta  $0037
+.0c55	a9 a0		               lda  #$a0
+.0c57	85 38		               sta  $0038
+.0c59	20 34 0d	               jsr  cls
+.0c5c	68		               pla
+.0c5d	28		               plp
+.0c5e	60		               rts
+.0c5f			vicbmpclear
+.0c5f	20 47 0e	               jsr  push
+.0c62	a9 04		               lda  #cmauve
+.0c64	20 8d 0c	               jsr  setvicbmpbackcol
+.0c67	a9 00		               lda  #<8192              ; Place le LSB de 8192 ...
+.0c69	85 fb		               sta  zpage1              ; ... dans le lsb de zpage1.
+.0c6b	a9 20		               lda  #>8192              ; Place le MSB de 8192 ...
+.0c6d	85 fc		               sta  zpage1+1            ; ... dans le Msb de zpage1.
+.0c6f	48		               pha
+.0c70	a9 ff		               lda  #<$0000+(8191)
+.0c72	8d 76 12	               sta  loopcount
+.0c75	a9 1f		               lda  #>$0000+(8191)
+.0c77	8d 77 12	               sta  loopcount+1
+.0c7a	68		               pla
+.0c7b	a0 00		               ldy  #$00
+.0c7d	a9 0f		next           lda  #$0f
+.0c7f	91 fb		               sta  (zpage1),y
+.0c81	20 a7 11	               jsr  inczpage1
+.0c84	20 56 12	               jsr  loop
+.0c87	d0 f4		               bne  next
+.0c89	20 82 0e	               jsr  pop
+.0c8c	60		               rts
+.0c8d			setvicbmpbackcol
+.0c8d	20 47 0e	               jsr  push
+.0c90	29 0f		               and  #$0f
+.0c92	8d c0 0c	               sta  vicbmpbackcol
+.0c95	a0 00		               ldy  #<1024              ; Place le LSB de 8192 ...
+.0c97	84 fb		               sty  zpage1              ; ... dans le lsb de zpage1.
+.0c99	a0 04		               ldy  #>1024              ; Place le MSB de 8192 ...
+.0c9b	84 fc		               sty  zpage1+1            ; ... dans le Msb de zpage1.
+.0c9d	48		               pha
+.0c9e	a9 00		               lda  #<$0000+(1024)
+.0ca0	8d 76 12	               sta  loopcount
+.0ca3	a9 04		               lda  #>$0000+(1024)
+.0ca5	8d 77 12	               sta  loopcount+1
+.0ca8	68		               pla
+.0ca9	a0 00		               ldy  #$00
+.0cab	b1 fb		next           lda  (zpage1),y
+.0cad	29 f0		               and  #$f0
+.0caf	0d c0 0c	               ora  vicbmpbackcol
+.0cb2	91 fb		               sta  (zpage1),y
+.0cb4	20 a7 11	               jsr  inczpage1
+.0cb7	20 56 12	               jsr  loop
+.0cba	d0 ef		               bne  next
+.0cbc	20 82 0e	               jsr  pop
+.0cbf	60		               rts
+>0cc0	00		vicbmpbackcol  .byte     $00
+.0cc1			setvicbmpforecol
+.0cc1	20 47 0e	               jsr  push
+.0cc4	2a		               rol
+.0cc5	2a		               rol
+.0cc6	2a		               rol
+.0cc7	2a		               rol
+.0cc8	29 f0		               and  #$f0
+.0cca	8d f8 0c	               sta  vicbmpforecol
+.0ccd	a0 00		               ldy  #<1024              ; Place le LSB de 8192 ...
+.0ccf	84 fb		               sty  zpage1              ; ... dans le lsb de zpage1.
+.0cd1	a0 04		               ldy  #>1024              ; Place le MSB de 8192 ...
+.0cd3	84 fc		               sty  zpage1+1            ; ... dans le Msb de zpage1.
+.0cd5	48		               pha
+.0cd6	a9 00		               lda  #<$0000+(1024)
+.0cd8	8d 76 12	               sta  loopcount
+.0cdb	a9 04		               lda  #>$0000+(1024)
+.0cdd	8d 77 12	               sta  loopcount+1
+.0ce0	68		               pla
+.0ce1	a0 00		               ldy  #$00
+.0ce3	b1 fb		next           lda  (zpage1),y
+.0ce5	29 0f		               and  #$0f
+.0ce7	0d f8 0c	               ora  vicbmpforecol
+.0cea	91 fb		               sta  (zpage1),y
+.0cec	20 a7 11	               jsr  inczpage1
+.0cef	20 56 12	               jsr  loop
+.0cf2	d0 ef		               bne  next
+.0cf4	20 82 0e	               jsr  pop
+.0cf7	60		               rts
+>0cf8	00		vicbmpforecol  .byte     $00
+.0cf9			bmphrcalccoords
+.0cf9	20 47 0e	               jsr  push
+.0cfc	18		               clc       ; On met Carry à 0
+.0cfd	6a		               ror       ; le bit 0 de a dans carry  ?/2
+.0cfe	8a		               txa       ; x dans a
+.0cff	4a		               lsr       ; ?/4
+.0d00	4a		               lsr       ; ?/8 a = (ax)/8
+.0d01	8d 12 0d	               sta  bmphrcol
+.0d04	98		               tya       ; Y dans a
+.0d05	4a		               lsr       ; ?/2
+.0d06	4a		               lsr       ; ?/4
+.0d07	4a		               lsr       ; ?/8 a=Y/8
+.0d08	8d 11 0d	               sta  bmphrrow
+.0d0b	48		               pha
+.0d0c	98		               tya
+.0d0d	20 82 0e	               jsr  pop
+.0d10	60		               rts
+.0d11			vicbmpfill
+>0d11	00		bmphrrow       .byte     $00
+>0d12	00		bmphrcol       .byte     $00
+>0d13	00		bmphrmask      .byte     $00
+
+;******  Return to file: p027ex03.asm
+
+
+;******  Processing file: /Users/Locals/C64/00-usbkey32go/d-00-64tass-src/lib/lib-c64-basic2.asm
+
+.0d14			scrmaninit
+.0d14	20 b5 0e	               jsr  pushreg        ; Sauvegarde tous les registres
+.0d17	20 08 0c	               jsr  screendis      ; Disable screen
+.0d1a	a9 06		               lda  #vbleu         ; Place bleue pour la couleur
+.0d1c	8d 21 d0	               sta  vicbackcol     ;   d'arrière plan,
+.0d1f	a9 05		               lda  #vvert         ; vert pour la couleur
+.0d21	8d 20 d0	               sta  vicbordcol     ;   de la bordure d'écran,
+.0d24	a9 01		               lda  #vblanc        ;   et blanc pour la couleur du
+.0d26	8d 86 02	               sta  bascol         ; texte.
+.0d29	20 34 0d	               jsr  cls            ; Efface l'écran.
+.0d2c	20 15 0c	               jsr  screenena      ; enable screen
+.0d2f	20 e4 0e	               jsr  popreg         ; Récupère tous les registres.
+.0d32	60		               rts
+>0d33	8e		characterset   .byte b_uppercase
+.0d34			cls
+.0d34	08		               php                 ; Sauvegarde les registres
+.0d35	48		               pha                 ;   modifiés.
+.0d36	a9 93		               lda  #$93           ; Affiche le code basic de
+.0d38	20 d2 ff	               jsr  chrout         ;   d'effacement d'écran.
+.0d3b	68		               pla                 ; Récupère les registres
+.0d3c	28		               plp                 ;   modifiés.
+.0d3d	60		               rts
+.0d3e			putnch
+.0d3e	20 b5 0e	               jsr  pushreg        ; Sauvegarde tous les registres.
+.0d41	20 d2 ff	again          jsr  chrout         ; On affiche A.
+.0d44	ca		               dex                 ; Un de moins à faire.
+.0d45	d0 fa		               bne  again          ; Si pas à 0 on en affiche encore.
+.0d47	20 e4 0e	out            jsr  popreg         ; Récupère tous les registres.
+.0d4a	60		               rts
+.0d4b			putch
+.0d4b	08		               php                 ; Sauvegarde le registre de status.
+.0d4c	20 d2 ff	               jsr  chrout         ; Affiche le caractère de Acc.
+.0d4f	28		               plp                 ; Récupère le registre de status.
+.0d50	60		               rts
+.0d51			puts
+.0d51	20 47 0e	               jsr  pushall        ; Sauvegarde registres, ZP1 et ZP2.
+.0d54	86 fb		               stx  zpage1         ; Place l'adresse de la chaine
+.0d56	84 fc		               sty  zpage1+1       ;   dans ZP1.
+.0d58	a0 00		               ldy  #0             ; Initialise l'index du mode (ZP),Y
+.0d5a	b1 fb		next           lda  (zpage1),y     ; Lit un charactère.
+.0d5c	f0 09		               beq  exit           ; Si $00 on sort.
+.0d5e	20 d2 ff	               jsr  chrout         ; Affiche le caractères.
+.0d61	20 a7 11	               jsr  inczp1         ; Inc. le pointeur ZP1 en 16 bits.
+.0d64	4c 5a 0d	               jmp  next           ; Saute chercher le prochain carac.
+.0d67	20 82 0e	exit           jsr  popall         ; Récupère registre, ZP1 et ZP2.
+.0d6a	60		               rts
+.0d6b			gotoxy
+.0d6b	08		               php                 ; Sauvegarde le registre de
+.0d6c	48		               pha                 ;   status et le registre a.
+.0d6d	18		               clc                 ; Carry = 1 pour que kplot
+.0d6e	8a		               txa                 ;   positionne le curseur.
+.0d6f	48		               pha                 ; On inverse X et Y pcq kplot
+.0d70	98		               tya                 ;
+.0d71	aa		               tax                 ;   prend X comme la ligne
+.0d72	68		               pla                 ;
+.0d73	a8		               tay                 ;   et Y comme la colonne.
+.0d74	20 f0 ff	               jsr  kplot          ; Positionne le curseur
+.0d77	68		               pla                 ; Récupère le registre a et
+.0d78	28		               plp                 ;   le registre de status.
+.0d79	60		               rts
+.0d7a			cursor
+=$0286			bascol    =    $0286               ; debugme
+.0d7a	20 b5 0e	               jsr  pushreg        ; Sauvegarde tous les registres.
+.0d7d	90 12		               bcc  restore        ; Si C=0 c'est une récupération.
+.0d7f	20 f0 ff	               jsr  kplot          ; On récupère la position du
+.0d82	8c a4 0d	               sty  cx             ;   curseur et on la sauvegarde
+.0d85	8e a5 0d	               stx  cy             ;   dans les vars locales.
+.0d88	ad 86 02	               lda  bascol         ; On sauvegarde la couleur
+.0d8b	8d a6 0d	               sta  bcol           ; BASIC du texte.
+.0d8e	4c a0 0d	               jmp  out            ; c'est fini on sort.
+.0d91	ae a5 0d	restore        ldx  cy             ; Comme C=1, On charge x avec
+.0d94	ac a4 0d	               ldy  cx             ;   la ligne, y ace  la col.
+.0d97	20 f0 ff	               jsr  kplot          ; On positionne le curseur.
+.0d9a	ad a6 0d	               lda  bcol           ; On replace la couleur par basic
+.0d9d	8d 86 02	               sta  bascol         ;   sauvegardé.
+.0da0	20 e4 0e	out            jsr  popreg         ; Récupère tous les registres.
+.0da3	60		               rts
+>0da4	00		cx   .byte     $00
+>0da5	00		cy   .byte     $00
+>0da6	00		bcol .byte     $00
+.0da7			cursave
+.0da7	08		               php
+.0da8	38		               sec
+.0da9	20 7a 0d	               jsr  cursor         ; Voir cette fonction plus haut.
+.0dac	28		               plp
+.0dad	60		               rts
+.0dae			curput
+.0dae	08		               php
+.0daf	18		               clc
+.0db0	20 7a 0d	               jsr  cursor         ; Voir cette fonction plus haut.
+.0db3	28		               plp
+.0db4	60		               rts
+.0db5			putsxy
+.0db5	20 47 0e	               jsr  pushall        ; Sauvegarde registres, ZP1 et ZP2.
+.0db8	86 fb		               stx  zpage1         ; On place la position de la
+.0dba	84 fc		               sty  zpage1+1       ;   chaine dans le pointeur ZP1.
+.0dbc	a0 00		               ldy  #$00           ; On charge l'index à 0.
+.0dbe	b1 fb		               lda  (zpage1),y     ; Charge la coordonné X
+.0dc0	aa		               tax                 ;   dans X.
+.0dc1	20 a7 11	               jsr  inczp1         ; Inc. le pointeur ZP1 en 16 bits.
+.0dc4	b1 fb		               lda  (zpage1),y     ; Charge la coordonnée Y
+.0dc6	a8		               tay                 ; dans Y.
+.0dc7	20 6b 0d	               jsr  gotoxy         ; on positionne le curseur.
+.0dca	20 a7 11	               jsr  inczp1         ; Inc. le pointeur ZP1 en 16 bits.
+.0dcd	a6 fb		               ldx  zpage1         ; On charge la nouvelle adresse
+.0dcf	a4 fc		               ldy  zpage1+1       ;   de la chaine et on
+.0dd1	20 51 0d	               jsr  puts           ;   l'affiche.
+.0dd4	20 82 0e	               jsr  popall         ; Récupère registre, ZP1 et ZP2.
+.0dd7	60		               rts
+>0dd8	00 00		straddr   .word     $00
+>0dda	00		px        .byte     $00
+>0ddb	00		py        .byte     $00
+>0ddc	00 00		zp1       .word     $00
+.0dde			putscxy
+.0dde	20 47 0e	               jsr  pushall        ; Sauvegarde registres, ZP1 et ZP2.
+.0de1	86 fb		               stx  zpage1         ; On place la position de la
+.0de3	84 fc		               sty  zpage1+1       ;   chaine dans le pointeur ZP1.
+.0de5	a0 00		               ldy  #$00           ; On charge l'index à 0.
+.0de7	ad 86 02	               lda  bascol         ; On sauvegarde la couleur
+.0dea	48		               pha                 ;   actuelle de basic.
+.0deb	b1 fb		               lda  (zpage1),y     ; On charge le paramètre de
+.0ded	8d 86 02	               sta  bascol         ;   couleur et le force a Basic.
+.0df0	20 a7 11	               jsr  inczp1         ; Inc. le pointeur ZP1 en 16 bits.
+.0df3	a6 fb		               ldx  zpage1         ; On charge la nouvelle adresse
+.0df5	a4 fc		               ldy  zpage1+1       ;   de la chaine et on
+.0df7	20 b5 0d	               jsr  putsxy         ;   l'affiche.
+.0dfa	68		               pla                 ; On replace la couleur basic
+.0dfb	8d 86 02	               sta  bascol         ;   que nous avions sauvegardée.
+.0dfe	20 82 0e	               jsr  popall         ; Récupère registre, ZP1 et ZP2.
+.0e01	60		               rts
+.0e02			putrahex
+.0e02	20 b5 0e	               jsr  pushreg        ; Sauvegarde tous les registres.
+.0e05	20 e0 12	               jsr  atohex         ; Conversion de a chaîne hexa.
+.0e08	a2 7d		               ldx  #<a2hexstr     ; Charge l'adresse de la chaîne
+.0e0a	a0 12		               ldy  #>a2hexstr     ;   hexa dans $YYXX.
+.0e0c	20 51 0d	               jsr  puts           ; Affiche la chaîne.
+.0e0f	20 e4 0e	               jsr  popreg         ; Récupère tous les registres.
+.0e12	60		               rts
+.0e13			kputrahexxy
+.0e13			bputrahexxy
+.0e13			putrahexxy
+.0e13	08		               php                 ; Sauvegarde le registre de
+.0e14	48		               pha                 ;   status et le registre a.
+.0e15	20 e0 12	               jsr  atohex         ; Convertion de a en hexadécimal.
+.0e18	a2 7a		               ldx  #<a2hexpos     ; Charge l'adresse de la chaîne
+.0e1a	a0 12		               ldy  #>a2hexpos     ;   hexa dans $YYXX.
+.0e1c	20 b5 0d	               jsr  putsxy         ; Positionne et affiche la chaîne.
+.0e1f	68		               pla                 ; Récupère le registre a et
+.0e20	28		               plp                 ;   le registre de status.
+.0e21	60		               rts
+.0e22			putrahexcxy
+.0e22	20 b5 0e	               jsr  pushreg        ; Sauvegarde tous les registres.
+.0e25	20 e0 12	               jsr  atohex         ; Convertion de a en hexadécimal.
+.0e28	a2 7a		               ldx  #<a2hexpos     ; Charge l'adresse de la chaîne
+.0e2a	a0 12		               ldy  #>a2hexpos     ;   hexa dans $YYXX.
+.0e2c	20 b5 0d	               jsr  putsxy         ; Colore, positionne et affiche la
+.0e2f	20 e4 0e	               jsr  popreg         ; Récupère tous les registres.
+.0e32	60		               rts
+.0e33			setinverse
+.0e33	48		               pha
+.0e34	a9 12		               lda  #$12
+.0e36	20 d2 ff	               jsr  chrout
+.0e39	68		               pla
+.0e3a	60		               rts
+.0e3b			clrinverse
+.0e3b	48		               pha
+.0e3c	a9 92		               lda  #$92
+.0e3e	20 d2 ff	               jsr  chrout
+.0e41	68		               pla
+.0e42	60		               rts
+
+;******  Return to file: p027ex03.asm
+
+
+;******  Processing file: /Users/Locals/C64/00-usbkey32go/d-00-64tass-src/lib/lib-cbm-pushpop.asm
+
+>0e43	00		rp        .byte     0
+>0e44	00		ra        .byte     0
+>0e45	00 00		pc        .word     0
+.0e47			pushall
+.0e47			push
+.0e47	08		          php            ; stack : flg, pcl, pch
+.0e48	78		          sei
+.0e49	8d 44 0e	          sta  ra        ; save a
+.0e4c	68		          pla            ; stack : pcl, pch
+.0e4d	8d 43 0e	          sta  rp        ; save rp
+.0e50	68		          pla            ; stack : pch
+.0e51	8d 45 0e	          sta  pc        ; save pcl
+.0e54	68		          pla            ; stack : -
+.0e55	8d 46 0e	          sta  pc+1      ; save pch
+.0e58	a5 fb		          lda  zpage1    ; get zpage1 low byte
+.0e5a	48		          pha            ; stack : zp1l
+.0e5b	a5 fc		          lda  zpage1+1  ; get zpage1 High byte
+.0e5d	48		          pha            ; stack : zp1h, zp1l
+.0e5e	a5 fd		          lda  zpage2    ; get zpage2 low byte
+.0e60	48		          pha            ; stack : zp2l, zp1h, zp1l
+.0e61	a5 fe		          lda  zpage2+1  ; get zpage2 High byte
+.0e63	48		          pha            ; stack : zp2h, zp2l, zp1h, zp1l
+.0e64	ad 43 0e	          lda  rp        ; get rp
+.0e67	48		          pha            ; stack : flg, zp2h, zp2l, zp1h, zp1l
+.0e68	ad 44 0e	          lda  ra        ; get a
+.0e6b	48		          pha            ; stack : a, flg, zp2h, zp2l, zp1h, zp1l
+.0e6c	8a		          txa            ; get x
+.0e6d	48		          pha            ; stack : x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0e6e	98		          tya            ; get y
+.0e6f	48		          pha            ; stack : y, x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0e70	ad 46 0e	          lda  pc+1      ; get pch
+.0e73	48		          pha            ; stack : pch, y, x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0e74	ad 45 0e	          lda  pc        ; get pcl
+.0e77	48		          pha            ; stack : pcl, pch, y, x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0e78	ad 43 0e	          lda  rp        ; get rp
+.0e7b	48		          pha            ; stack : flg, pcl, pch, y, x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0e7c	ad 44 0e	          lda  ra        ; get a
+.0e7f	28		          plp            ; stack : pcl, pch, y, x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0e80	58		          cli
+.0e81	60		          rts
+.0e82			pullall
+.0e82			pull
+.0e82			popall
+.0e82			pop
+.0e82	78		          sei
+.0e83	68		          pla            ; get pcl stack : pch, y, x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0e84	8d 45 0e	          sta  pc        ; save pcl
+.0e87	68		          pla            ; get pch stack : y, x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0e88	8d 46 0e	          sta  pc+1      ; save pch
+.0e8b	68		          pla            ; get y stack : x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0e8c	a8		          tay            ; set y
+.0e8d	68		          pla            ; get x stack : a, flg, zp2h, zp2l, zp1h, zp1l
+.0e8e	aa		          tax            ; set x
+.0e8f	68		          pla            ; get a stack : flg, zp2h, zp2l, zp1h, zp1l
+.0e90	8d 44 0e	          sta  ra        ; save a
+.0e93	68		          pla            ; get flag stack : zp2h, zp2l, zp1h, zp1l
+.0e94	8d 43 0e	          sta  rp        ; save rp
+.0e97	68		          pla            ; stack : zp2l, zp1h, zp1l
+.0e98	85 fe		          sta  zpage2+1  ; get zpage1 low byte
+.0e9a	68		          pla            ; stack : zp1h, zp1l
+.0e9b	85 fd		          sta  zpage2    ; get zpage2 High byte
+.0e9d	68		          pla            ; stack : zp1l
+.0e9e	85 fc		          sta  zpage1+1  ; get zpage2 low byte
+.0ea0	68		          pla            ; stack :
+.0ea1	85 fb		          sta  zpage1    ; get zpage1 High byte
+.0ea3	ad 46 0e	          lda  pc+1      ; get pch
+.0ea6	48		          pha            ; stack : pch
+.0ea7	ad 45 0e	          lda  pc
+.0eaa	48		          pha            ; stack : pcl, pch
+.0eab	ad 43 0e	          lda  rp        ; get rp
+.0eae	48		          pha            ; stack : rp, pcl, pch
+.0eaf	ad 44 0e	          lda  ra        ; set ra
+.0eb2	58		          cli
+.0eb3	28		          plp            ; stack : pcl, pch
+.0eb4	60		          rts
+.0eb5			pushregs
+.0eb5			pushreg
+.0eb5	08		          php            ; stack : flg, pcl, pch
+.0eb6	78		          sei
+.0eb7	8d 44 0e	          sta  ra        ; save a
+.0eba	68		          pla            ; stack : pcl, pch
+.0ebb	8d 43 0e	          sta  rp        ; save rp
+.0ebe	68		          pla            ; stack : pch
+.0ebf	8d 45 0e	          sta  pc        ; save pcl
+.0ec2	68		          pla            ; stack : -
+.0ec3	8d 46 0e	          sta  pc+1      ; save pch
+.0ec6	ad 43 0e	          lda  rp        ; get rp
+.0ec9	48		          pha            ; stack : flg, zp2h, zp2l, zp1h, zp1l
+.0eca	ad 44 0e	          lda  ra        ; get a
+.0ecd	48		          pha            ; stack : a, flg, zp2h, zp2l, zp1h, zp1l
+.0ece	8a		          txa            ; get x
+.0ecf	48		          pha            ; stack : x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0ed0	98		          tya            ; get y
+.0ed1	48		          pha            ; stack : y, x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0ed2	ad 46 0e	          lda  pc+1      ; get pch
+.0ed5	48		          pha            ; stack : pch, y, x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0ed6	ad 45 0e	          lda  pc        ; get pcl
+.0ed9	48		          pha            ; stack : pcl, pch, y, x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0eda	ad 43 0e	          lda  rp        ; get rp
+.0edd	48		          pha            ; stack : flg, pcl, pch, y, x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0ede	ad 44 0e	          lda  ra        ; get a
+.0ee1	28		          plp            ; stack : pcl, pch, y, x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0ee2	58		          cli
+.0ee3	60		          rts
+.0ee4			popregs
+.0ee4			pullregs
+.0ee4			pullreg
+.0ee4			popreg
+.0ee4	78		          sei
+.0ee5	68		          pla            ; get pcl stack : pch, y, x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0ee6	8d 45 0e	          sta  pc        ; save pcl
+.0ee9	68		          pla            ; get pch stack : y, x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0eea	8d 46 0e	          sta  pc+1      ; save pch
+.0eed	68		          pla            ; get y stack : x, a, flg, zp2h, zp2l, zp1h, zp1l
+.0eee	a8		          tay            ; set y
+.0eef	68		          pla            ; get x stack : a, flg, zp2h, zp2l, zp1h, zp1l
+.0ef0	aa		          tax            ; set x
+.0ef1	68		          pla            ; get a stack : flg, zp2h, zp2l, zp1h, zp1l
+.0ef2	8d 44 0e	          sta  ra        ; save a
+.0ef5	68		          pla            ; get flag stack : zp2h, zp2l, zp1h, zp1l
+.0ef6	8d 43 0e	          sta  rp        ; save rp
+.0ef9	ad 46 0e	          lda  pc+1      ; get pch
+.0efc	48		          pha            ; stack : pch
+.0efd	ad 45 0e	          lda  pc
+.0f00	48		          pha            ; stack : pcl, pch
+.0f01	ad 43 0e	          lda  rp        ; get rp
+.0f04	48		          pha            ; stack : rp, pcl, pch
+.0f05	ad 44 0e	          lda  ra        ; set ra
+.0f08	58		          cli
+.0f09	28		          plp            ; stack : pcl, pch
+.0f0a	60		          rts
+
+;******  Return to file: p027ex03.asm
+
+
+;******  Processing file: /Users/Locals/C64/00-usbkey32go/d-00-64tass-src/lib/lib-c64-std-showregs.asm
+
+.0f0b			showregs
+=23			line    =   23
+=0			coln    =   0
+=$01			colr    =   vblanc
+.0f0b	08		               php                 ; Sauvegarde le registre de status sur stack.
+.0f0c	8d 00 11	               sta  rega           ; Sauvegarde Acc en mémoire.
+.0f0f	68		               pla                 ; Récupère le registre de status du stack.
+.0f10	8d 03 11	               sta  regp           ; Sauvegarde le registre de status en mémoire.
+.0f13	8e 01 11	               stx  regx           ; Sauvegarde le registre X en mémoire.
+.0f16	8c 02 11	               sty  regy           ; Sauvegarde le registre Y en mémoire.
+.0f19	ba		               tsx                 ; Copie le registre S dans X.
+.0f1a	8e 04 11	               stx  regs           ; Sauvegarde le registre S en mémoire.
+.0f1d	68		               pla                 ; Récupère le MSB de l'adresse de retour ...
+.0f1e	8d 06 11	               sta  regpcl         ; ... et le sauvegarde en mémoire ...
+.0f21	8d 08 11	               sta  regpcl2        ; ... une seconde fois.
+.0f24	68		               pla                 ; Récupère le LSB de l'adresse de retour ...
+.0f25	8d 05 11	               sta  regpch         ; ... et le sauvegarde en mémoire ...
+.0f28	8d 07 11	               sta  regpch2        ; ... une seconde fois.
+.0f2b	ad 00 11	               lda  rega           ; On commence par le registre Acc.
+.0f2e	48		               pha                 ; Sauvegarde temporaire de la valeur de Acc.
+.0f2f	20 cd 12	               jsr  nibtohex       ; Converti le premier quartet (0-F) ...
+.0f32	8d 9d 10	               sta  vala+1         ; ... et le place dans la chaine.
+.0f35	68		               pla                 ; Récupère la valeur de l'Acc temporaire.
+.0f36	20 d9 12	               jsr  lsra4bits      ; Divise par 16 la valeur de l'Acc.
+.0f39	20 cd 12	               jsr  nibtohex       ; Converti le second quartet (0-F) ...
+.0f3c	8d 9c 10	               sta  vala           ; ... et le place dans la chaine.
+.0f3f	ad 02 11	               lda  regy           ; Ensuite, le registre Y.
+.0f42	48		               pha                 ; Sauvegarde temporaire de la valeur de Acc.
+.0f43	20 cd 12	               jsr  nibtohex       ; Converti le premier quartet (0-F) ...
+.0f46	8d b4 10	               sta  valy+1         ; ... et le place dans la chaine.
+.0f49	68		               pla                 ; Récupère la valeur de l'Acc temporaire.
+.0f4a	20 d9 12	               jsr  lsra4bits      ; Divise par 16 la valeur de l'Acc.
+.0f4d	20 cd 12	               jsr  nibtohex       ; Converti le second quartet (0-F) ...
+.0f50	8d b3 10	               sta  valy           ; ... et le place dans la chaine.
+.0f53	ad 01 11	               lda  regx           ; Ensuite, le registre X.
+.0f56	48		               pha                 ; Sauvegarde temporaire de la valeur de Acc.
+.0f57	20 cd 12	               jsr  nibtohex       ; Converti le premier quartet (0-F) ...
+.0f5a	8d a8 10	               sta  valx+1         ; ... et le place dans la chaine.
+.0f5d	68		               pla                 ; Récupère la valeur de l'Acc temporaire.
+.0f5e	20 d9 12	               jsr  lsra4bits      ; Divise par 16 la valeur de l'Acc.
+.0f61	20 cd 12	               jsr  nibtohex       ; Converti le second quartet (0-F) ...
+.0f64	8d a7 10	               sta  valx           ; ... et le place dans la chaine.
+.0f67	ad 03 11	               lda  regp           ; Ensuite, le registre de status.
+.0f6a	48		               pha                 ; Sauvegarde temporaire de la valeur de Acc.
+.0f6b	20 cd 12	               jsr  nibtohex       ; Converti le premier quartet (0-F) ...
+.0f6e	8d bf 10	               sta  valp+1         ; ... et le place dans la chaine.
+.0f71	68		               pla                 ; Récupère la valeur de l'Acc temporaire.
+.0f72	20 d9 12	               jsr  lsra4bits      ; Divise par 16 la valeur de l'Acc.
+.0f75	20 cd 12	               jsr  nibtohex       ; Converti le second quartet (0-F) ...
+.0f78	8d be 10	               sta  valp           ; ... et le place dans la chaine.
+.0f7b	ad 04 11	               lda  regs           ; Ensuite, le pointeur de stack.
+.0f7e	48		               pha                 ; Sauvegarde temporaire de la valeur de Acc.
+.0f7f	20 cd 12	               jsr  nibtohex       ; Converti le premier quartet (0-F) ...
+.0f82	8d ca 10	               sta  vals+1         ; ... et le place dans la chaine.
+.0f85	68		               pla                 ; Récupère la valeur de l'Acc temporaire.
+.0f86	20 d9 12	               jsr  lsra4bits      ; Divise par 16 la valeur de l'Acc.
+.0f89	20 cd 12	               jsr  nibtohex       ; Converti le second quartet (0-F) ...
+.0f8c	8d c9 10	               sta  vals           ; ... et le place dans la chaine.
+.0f8f	38		               sec                 ; Prépade le ADC en plaçant 0 dans Carry.
+.0f90	ad 08 11	               lda  regpcl2        ; On charge la LSB de l'adresse de retour.
+.0f93	69 00		               adc  #$00           ; On y ajoute 1.
+.0f95	90 03		               bcc  noreport       ; Si pas de Carry on ne fait pas de report.
+.0f97	ee 07 11	               inc  regpch2        ; ... en incrémentant le MSB.
+.0f9a	8d 08 11	noreport       sta  regpcl2        ; On le sauvegarde.
+.0f9d	ad 08 11	               lda  regpcl2        ; On récupère la partie basse du compteur.
+.0fa0	48		               pha                 ; Sauvegarde temporaire de la valeur de Acc.
+.0fa1	20 cd 12	               jsr  nibtohex       ; Converti le premier quartet (0-F) ...
+.0fa4	8d da 10	               sta  valpcl+1       ; ... et lace le code à la position "---X".
+.0fa7	68		               pla                 ; Récupère la valeur de l'Acc temporaire.
+.0fa8	20 d9 12	               jsr  lsra4bits      ; Divise par 16 la valeur de l'Acc.
+.0fab	20 cd 12	               jsr  nibtohex       ; Converti le second quartet (0-F) ...
+.0fae	8d d9 10	               sta  valpcl         ; ... et lace le code à la position "--X-".
+.0fb1	ad 07 11	               lda regpch2         ; On récupère la partie haute du compteur.
+.0fb4	48		               pha                 ; Sauvegarde temporaire de la valeur de Acc.
+.0fb5	20 cd 12	               jsr  nibtohex       ; Converti le premier quartet (0-F) ...
+.0fb8	8d d8 10	               sta  valpch+1       ; ... et lace le code à la position "-X--".
+.0fbb	68		               pla                 ; Récupère la valeur de l'Acc temporaire.
+.0fbc	20 d9 12	               jsr  lsra4bits      ; Divise par 16 la valeur de l'Acc.
+.0fbf	20 cd 12	               jsr  nibtohex       ; Converti le second quartet (0-F) ...
+.0fc2	8d d7 10	               sta  valpch         ; ... et lace le code à la position "X---".
+.0fc5	a5 fb		               lda  zpage1         ; On charge le LSB de ZP1 ($fb).
+.0fc7	48		               pha                 ; Sauvegarde temporaire de la valeur de Acc.
+.0fc8	20 cd 12	               jsr  nibtohex       ; Converti le premier quartet (0-F) ...
+.0fcb	8d eb 10	               sta  valz1l+1       ; ... et lace le code à la position "---X".
+.0fce	68		               pla
+.0fcf	20 d9 12	               jsr  lsra4bits      ; Divise par 16 la valeur de l'Acc.
+.0fd2	20 cd 12	               jsr  nibtohex       ; Converti le second quartet (0-F) ...
+.0fd5	8d ea 10	               sta  valz1l         ; ... et lace le code à la position "--X-".
+.0fd8	a5 fc		               lda  zpage1+1         ; On charge le MSB de ZP1 ($fc).
+.0fda	48		               pha                 ; Sauvegarde temporaire de la valeur de Acc.
+.0fdb	20 cd 12	               jsr  nibtohex       ; Converti le premier quartet (0-F) ...
+.0fde	8d e9 10	               sta  valz1h+1       ; ... et lace le code à la position "-X--".
+.0fe1	68		               pla
+.0fe2	20 d9 12	               jsr  lsra4bits      ; Divise par 16 la valeur de l'Acc.
+.0fe5	20 cd 12	               jsr  nibtohex       ; Converti le second quartet (0-F) ...
+.0fe8	8d e8 10	               sta  valz1h         ; ... et lace le code à la position "X---".
+.0feb	a5 fd		               lda  zpage2         ; On charge le LSB de ZP2 ($fd).
+.0fed	48		               pha                 ; Sauvegarde temporaire de la valeur de Acc.
+.0fee	20 cd 12	               jsr  nibtohex       ; Converti le premier quartet (0-F) ...
+.0ff1	8d fc 10	               sta  valz2l+1       ; ... et lace le code à la position "---X".
+.0ff4	68		               pla
+.0ff5	20 d9 12	               jsr  lsra4bits      ; Divise par 16 la valeur de l'Acc.
+.0ff8	20 cd 12	               jsr  nibtohex       ; Converti le second quartet (0-F) ...
+.0ffb	8d fb 10	               sta  valz2l         ; ... et lace le code à la position "--X-".
+.0ffe	a5 fe		               lda  zpage2+1       ; On charge le MSB de ZP2 ($fc).
+.1000	48		               pha                 ; Sauvegarde temporaire de la valeur de Acc.
+.1001	20 cd 12	               jsr  nibtohex       ; Converti le premier quartet (0-F) ...
+.1004	8d fa 10	               sta  valz2h+1       ; ... et lace le code à la position "-X--".
+.1007	68		               pla
+.1008	20 d9 12	               jsr  lsra4bits      ; Divise par 16 la valeur de l'Acc.
+.100b	20 cd 12	               jsr  nibtohex
+.100e	8d f9 10	               sta  valz2h         ; ... et lace le code à la position "X---".
+.1011	20 b5 0e	               jsr  pushreg
+.1014	a2 94		               ldx  #<srega
+.1016	a0 10		               ldy  #>srega
+.1018	20 de 0d	               jsr  putscxy
+.101b	20 e4 0e	               jsr  popreg
+.101e	20 b5 0e	               jsr  pushreg
+.1021	a2 a0		               ldx  #<sregx
+.1023	a0 10		               ldy  #>sregx
+.1025	20 de 0d	               jsr  putscxy
+.1028	20 e4 0e	               jsr  popreg
+.102b	20 b5 0e	               jsr  pushreg
+.102e	a2 ab		               ldx  #<sregy
+.1030	a0 10		               ldy  #>sregy
+.1032	20 de 0d	               jsr  putscxy
+.1035	20 e4 0e	               jsr  popreg
+.1038	20 b5 0e	               jsr  pushreg
+.103b	a2 b7		               ldx  #<sregp
+.103d	a0 10		               ldy  #>sregp
+.103f	20 de 0d	               jsr  putscxy
+.1042	20 e4 0e	               jsr  popreg
+.1045	20 b5 0e	               jsr  pushreg
+.1048	a2 c2		               ldx  #<sregs
+.104a	a0 10		               ldy  #>sregs
+.104c	20 de 0d	               jsr  putscxy
+.104f	20 e4 0e	               jsr  popreg
+.1052	20 b5 0e	               jsr  pushreg
+.1055	a2 ce		               ldx  #<sregpc
+.1057	a0 10		               ldy  #>sregpc
+.1059	20 de 0d	               jsr  putscxy
+.105c	20 e4 0e	               jsr  popreg
+.105f	20 b5 0e	               jsr  pushreg
+.1062	a2 de		               ldx  #<sregz1
+.1064	a0 10		               ldy  #>sregz1
+.1066	20 de 0d	               jsr  putscxy
+.1069	20 e4 0e	               jsr  popreg
+.106c	20 b5 0e	               jsr  pushreg
+.106f	a2 ef		               ldx  #<sregz2
+.1071	a0 10		               ldy  #>sregz2
+.1073	20 de 0d	               jsr  putscxy
+.1076	20 e4 0e	               jsr  popreg
+.1079	ad 05 11	               lda  regpch         ; On replace ls MSB l'adresse de retour ...
+.107c	48		               pha                 ; ... à la bonne position sur la pile.
+.107d	ad 06 11	               lda  regpcl         ; On replace ls LSB l'adresse de retour ...
+.1080	48		               pha                 ; ... à la bonne position sur la pile.
+.1081	ae 04 11	               ldx  regs           ; On replace tous les registre à leurs ...
+.1084	9a		               txs                 ; ...
+.1085	ac 02 11	               ldy  regy           ; ...
+.1088	ae 01 11	               ldx  regx           ; ...
+.108b	ad 03 11	               lda  regp           ; ...
+.108e	48		               pha                 ; ...
+.108f	ad 00 11	               lda  rega           ; ...
+.1092	28		               plp                 ; ... valeurs initiales
+.1093	60		               rts
+>1094	07 01 17	srega   .byte   cyellow,coln+1,line
+>1097	20 20 41 3a	        .text   '  a:$' ;4,24
+>109b	24
+>109c	00 00 20 00	vala    .byte   0,0,32,0
+>10a0	03 09 17	sregx   .byte   ccyan,coln+9,line
+>10a3	20 58 3a 24	        .text   ' x:$' ;4,24
+>10a7	00 00 20 00	valx    .byte   0,0,32,0
+>10ab	0d 10 17	sregy   .byte   clightgreen,coln+16,line
+>10ae	20 59 3a 20	        .text   ' y: $' ;4,24
+>10b2	24
+>10b3	00 00 20 00	valy    .byte   0,0,32,0
+>10b7	08 18 17	sregp   .byte   corange,coln+24,line
+>10ba	20 50 3a 24	        .text   ' p:$' ;4,24
+>10be	00 00 20 00	valp    .byte   0,0,32,0
+>10c2	0a 1f 17	sregs   .byte   clightred,coln+31,line
+>10c5	20 53 3a 24	        .text   ' s:$' ;4,24
+>10c9	00 00 20 20	vals    .byte   0,0,32,32,0
+>10cd	00
+>10ce	0e 01 18 20	sregpc  .byte   clightblue,coln+1,line+1,32
+>10d2	20 50 43 3a	        .text   ' pc:$' ;4,24
+>10d6	24
+>10d7	00 00		valpch  .byte   0,0
+>10d9	00 00 20 20	valpcl  .byte   0,0,32,32,0
+>10dd	00
+>10de	04 0d 18 20	sregz1  .byte   cpurple,coln+13,line+1,32
+>10e2	20 5a 50 31	        .text   ' zp1:$' ;4,24
+>10e6	3a 24
+>10e8	00 00		valz1h  .byte   0,0
+>10ea	00 00 20 20	valz1l  .byte   0,0,32,32,0
+>10ee	00
+>10ef	0f 1a 18 20	sregz2  .byte   clightgray,coln+26,line+1,32
+>10f3	20 5a 50 32	        .text   ' zp2:$' ;4,24
+>10f7	3a 24
+>10f9	00 00		valz2h  .byte   0,0
+>10fb	00 00 20 20	valz2l  .byte   0,0,32,32,0
+>10ff	00
+>1100	00		rega    .byte   0
+>1101	00		regx    .byte   0
+>1102	00		regy    .byte   0
+>1103	00		regp    .byte   0
+>1104	00		regs    .byte   0
+>1105	00		regpch  .byte   0
+>1106	00		regpcl  .byte   0
+>1107	00		regpch2 .byte   0
+>1108	00		regpcl2 .byte   0
+>1109	00		vzp1h   .byte   0
+>110a	00		vzp1l   .byte   0
+>110b	00		vzp2h   .byte   0
+>110c	00		vzp2l   .byte   0
+.110d			showregsrev
+.110d	20 33 0e	                jsr setinverse     ; On se place en mode inverse vidéo.
+.1110	20 0b 0f	                jsr showregs
+.1113	20 3b 0e	                jsr clrinverse     ; On quitte le mode inverse vidéo.
+
+;******  Return to file: p027ex03.asm
+
+
+;******  Processing file: /Users/Locals/C64/00-usbkey32go/d-00-64tass-src/lib/lib-cbm-mem.asm
+
+.1116			blkfill
+.1116	20 47 0e	bf0            jsr  push
+.1119	20 e1 11	               jsr  savezp1
+.111c	84 fc		               sty  zpage1+1
+.111e	a0 00		               ldy  #$00
+.1120	84 fb		               sty  zpage1
+.1122	91 fb		bf1            sta  (zpage1),y
+.1124	c8		               iny
+.1125	d0 fb		               bne  bf1
+.1127	20 f0 11	               jsr  restzp1
+.112a	20 82 0e	               jsr  pop
+.112d	60		               rts
+.112e			memfill
+.112e	20 47 0e	               jsr  push
+.1131	20 16 11	mf1            jsr  blkfill
+.1134	c8		               iny
+.1135	ca		               dex
+.1136	d0 f9		               bne  mf1
+.1138	20 82 0e	               jsr  pop
+.113b	60		               rts
+.113c			memmove
+.113c	20 47 0e	               jsr  push
+.113f	ba		               tsx            ; On se crée un pointeur ...
+.1140	8a		               txa
+.1141	18		               clc
+.1142	69 0b		               adc  #11
+.1144	a8		               tay
+.1145	a2 06		               ldx  #$06
+.1147	b9 00 01	nextbyte       lda  $0100,y
+.114a	99 96 11	               sta  words,y
+.114d	c8		               iny
+.114e	ca		               dex
+.114f	d0 f6		               bne  nextbyte
+.1151	ad 96 11	               lda  s
+.1154	8d 6d 11	               sta  source+1
+.1157	ad 97 11	               lda  s+1
+.115a	8d 6e 11	               sta  source+2
+.115d	ad 98 11	               lda  d
+.1160	8d 6a 11	               sta  destin+1
+.1163	ad 99 11	               lda  d+1
+.1166	8d 6b 11	               sta  destin+2
+.1169	ad ff ff	destin         lda  $ffff
+.116c	8d ff ff	source         sta  $ffff
+.116f	ee 6a 11	               inc  destin+1
+.1172	d0 03		               bne  src
+.1174	ee 6b 11	               inc  destin+2
+.1177	ee 6d 11	src            inc  source+1
+.117a	d0 03		               bne  cnt
+.117c	ee 6e 11	               inc  source+2
+.117f	ad 9a 11	cnt            lda  compte
+.1182	d0 08		               bne  decit
+.1184	ad 9b 11	               lda  compte+1
+.1187	f0 09		               beq  fini
+.1189	ce 9b 11	               dec  compte+1
+.118c	ce 9a 11	decit          dec  compte
+.118f	4c 69 11	               jmp  destin
+.1192	20 82 0e	fini           jsr  pop
+.1195	60		               rts
+.1196			words
+>1196	00 00		s         .word     $0000
+>1198	00 00		d         .word     $0000
+>119a	00 00		compte    .word     $0000
+.119c			decword
+.119c	20 47 0e	               jsr  push
+.119f	86 fd		               stx  zpage2
+.11a1	84 fe		               sty  zpage2+1
+.11a3	20 82 0e	               jsr  pop
+.11a6	60		               rts
+.11a7			inczpage1
+.11a7			inczp1
+.11a7	08		               php
+.11a8	48		               pha
+.11a9	e6 fb		               inc  zpage1
+.11ab	a5 fb		               lda  zpage1
+.11ad	d0 02		               bne  nopage
+.11af	e6 fc		               inc  zpage1+1
+.11b1	68		nopage         pla
+.11b2	28		               plp
+.11b3	60		               rts
+.11b4			deczpage1
+.11b4			deczp1
+.11b4	08		               php
+.11b5	48		               pha
+.11b6	c6 fb		               dec  zpage1
+.11b8	a5 fb		               lda  zpage1
+.11ba	c9 ff		               cmp  #$ff
+.11bc	f0 02		               beq  report
+.11be	d0 02		               bne  nopage
+.11c0	c6 fc		report         dec  zpage1+1
+.11c2	68		nopage         pla
+.11c3	28		               plp
+.11c4	60		               rts
+.11c5			inczpage2
+.11c5			inczp2
+.11c5	08		               php
+.11c6	48		               pha
+.11c7	e6 fd		               inc  zpage2
+.11c9	a5 fd		               lda  zpage2
+.11cb	d0 02		               bne  nopage
+.11cd	e6 fe		               inc  zpage2+1
+.11cf	68		nopage         pla
+.11d0	28		               plp
+.11d1	60		               rts
+.11d2			deczpage2
+.11d2			deczp2
+.11d2	08		               php
+.11d3	c6 fd		               dec  zpage2
+.11d5	a5 fd		               lda  zpage2
+.11d7	c9 ff		               cmp  #$ff
+.11d9	f0 02		               beq  report
+.11db	d0 02		               bne  nopage
+.11dd	c6 fe		report         dec  zpage2+1
+.11df	28		nopage         plp
+.11e0	60		               rts
+.11e1			savezp1
+.11e1	08		               php
+.11e2	48		               pha
+.11e3	a5 fb		               lda  zpage1
+.11e5	8d 72 12	               sta  zp1
+.11e8	a5 fc		               lda  zpage1+1
+.11ea	8d 73 12	               sta  zp1+1
+.11ed	68		               pla
+.11ee	28		               plp
+.11ef	60		               rts
+.11f0			restzp1
+.11f0	08		               php
+.11f1	48		               pha
+.11f2	ad 72 12	               lda  zp1
+.11f5	85 fb		               sta  zpage1
+.11f7	ad 73 12	               lda  zp1+1
+.11fa	85 fc		               sta  zpage1+1
+.11fc	68		               pla
+.11fd	28		               plp
+.11fe	60		               rts
+.11ff			savezp2
+.11ff	08		               php
+.1200	48		               pha
+.1201	a5 fd		               lda  zpage2
+.1203	8d 74 12	               sta  zp2
+.1206	a5 fe		               lda  zpage2+1
+.1208	8d 75 12	               sta  zp2+1
+.120b	68		               pla
+.120c	28		               plp
+.120d	60		               rts
+.120e			restzp2
+.120e	08		               php
+.120f	48		               pha
+.1210	ad 74 12	               lda  zp2
+.1213	85 fd		               sta  zpage2
+.1215	ad 75 12	               lda  zp2+1
+.1218	85 fe		               sta  zpage2+1
+.121a	68		               pla
+.121b	28		               plp
+.121c	60		               rts
+.121d			xy2addr
+.121d	08		               php
+.121e	48		               pha
+.121f	8a		               txa
+.1220	48		               pha
+.1221	98		               tya
+.1222	48		               pha
+.1223	ad 6d 12	               lda  addr1+1
+.1226	8d 6f 12	               sta  addr2+1
+.1229	ad 6c 12	               lda  addr1
+.122c	8d 6e 12	               sta  addr2
+.122f	c0 00		               cpy  #$00
+.1231	f0 0f		               beq  addx
+.1233	18		moreline       clc
+.1234	6d 6b 12	               adc  ymult
+.1237	90 03		               bcc  norepy
+.1239	ee 6f 12	               inc  addr2+1
+.123c	8d 6e 12	norepy         sta  addr2
+.123f	88		               dey
+.1240	d0 f1		               bne  moreline
+.1242	8a		addx           txa
+.1243	18		               clc
+.1244	6d 6e 12	               adc  addr2
+.1247	90 03		               bcc  thatsit
+.1249	ee 6f 12	               inc  addr2+1
+.124c	8d 6e 12	thatsit        sta  addr2
+.124f	68		               pla
+.1250	a8		               tay
+.1251	68		               pla
+.1252	aa		               tax
+.1253	68		               pla
+.1254	28		               plp
+.1255	60		               rts
+.1256			loop
+.1256	ce 76 12	               dec  loopcount
+.1259	d0 03		               bne  norep
+.125b	ce 77 12	               dec  loopcount+1
+.125e	ad 76 12	norep          lda  loopcount
+.1261	c9 00		               cmp  #$00
+.1263	d0 05		               bne  out
+.1265	4d 77 12	               eor  loopcount+1
+.1268	c9 ff		               cmp  #$ff
+.126a	60		out            rts
+>126b	28		ymult          .byte     40
+>126c	00 00		addr1          .word     $0000
+>126e	00 00		addr2          .word     $0000
+>1270	00 00		bytecnt        .word     $0000
+>1272	00 00		zp1            .word     $0000
+>1274	00 00		zp2            .word     $0000
+>1276	00 00		loopcount      .word     $0000
+
+;******  Return to file: p027ex03.asm
+
+
+;******  Processing file: /Users/Locals/C64/00-usbkey32go/d-00-64tass-src/lib/lib-cbm-hex.asm
+
+>1278	01		a2hexcol       .byte     1              ; pour aputscxy
+>1279	00		a2hexbkcol     .byte     %00000000
+.127a			a2hexpos
+>127a	00		a2hexpx        .byte     0              ; pour aputsxy
+>127b	00		a2hexpy        .byte     0
+>127c	24		a2hexprefix    .byte     "$"            ; pour aputs
+>127d	00 00		a2hexstr       .word     $00
+>127f	00 00		               .word     $00
+>1281	00		               .byte     0              ; 0 end string
+>1282	01		abincol        .byte     1
+>1283	00		abinbkcol      .byte     %00000000
+>1284	30 30 30 30	abin           .null     "00000000"
+>1288	30 30 30 30 00
+>128d	20 20 20 00	adec           .null     "   "
+.1291			putahexfmtxy
+.1291	20 47 0e	               jsr  push
+.1294	20 e0 12	               jsr  atohex
+.1297	ae 7a 12	               ldx  a2hexpx
+.129a	ac 7b 12	               ldy  a2hexpy
+.129d	20 6b 0d	               jsr  gotoxy
+.12a0	a2 7c		               ldx  #<a2hexprefix
+.12a2	a0 12		               ldy  #>a2hexprefix
+.12a4	20 51 0d	               jsr  puts
+.12a7	20 82 0e	               jsr  pop
+.12aa	60		               rts
+.12ab			putahexfmt
+.12ab	20 47 0e	               jsr  push
+.12ae	20 e0 12	               jsr  atohex
+.12b1	a2 7c		               ldx  #<a2hexprefix
+.12b3	a0 12		               ldy  #>a2hexprefix
+.12b5	20 51 0d	               jsr  puts
+.12b8	20 82 0e	               jsr  pop
+.12bb	60		               rts
+.12bc			putahex
+.12bc	20 47 0e	               jsr  push
+.12bf	20 e0 12	               jsr  atohex
+.12c2	a2 7d		               ldx  #<a2hexstr
+.12c4	a0 12		               ldy  #>a2hexstr
+.12c6	20 51 0d	               jsr  puts
+.12c9	20 82 0e	               jsr  pop
+.12cc	60		               rts
+.12cd			nibtohex
+.12cd	08		               php
+.12ce	29 0f		               and  #$0f
+.12d0	f8		               sed
+.12d1	18		               clc
+.12d2	69 90		               adc  #$90
+.12d4	69 40		               adc  #$40
+.12d6	d8		               cld
+.12d7	28		               plp
+.12d8	60		               rts
+.12d9			lsra4bits
+.12d9	08		               php
+.12da	4a		               lsr
+.12db	4a		               lsr
+.12dc	4a		               lsr
+.12dd	4a		               lsr
+.12de	28		               plp
+.12df	60		               rts
+.12e0			atohex
+.12e0	08		               php
+.12e1	48		               pha
+.12e2	48		               pha
+.12e3	20 d9 12	               jsr  lsra4bits
+.12e6	20 cd 12	               jsr  nibtohex
+.12e9	8d 7d 12	               sta  a2hexstr
+.12ec	68		               pla
+.12ed	20 cd 12	               jsr  nibtohex
+.12f0	8d 7e 12	               sta  a2hexstr+1
+.12f3	a9 00		               lda  #$00                ; set end of string
+.12f5	8d 7f 12	               sta  a2hexstr+2
+.12f8	68		               pla
+.12f9	28		               plp
+.12fa	60		               rts
+.12fb			xy2hex
+.12fb	20 47 0e	               jsr  push
+.12fe	20 e0 12	               jsr  atohex
+.1301	8a		               txa
+.1302	48		               pha
+.1303	20 d9 12	               jsr  lsra4bits
+.1306	20 cd 12	               jsr  nibtohex
+.1309	8d 7d 12	               sta  a2hexstr
+.130c	68		               pla
+.130d	20 cd 12	               jsr  nibtohex
+.1310	8d 7e 12	               sta  a2hexstr+1
+.1313	98		               tya
+.1314	48		               pha
+.1315	20 d9 12	               jsr  lsra4bits
+.1318	20 cd 12	               jsr  nibtohex
+.131b	8d 7f 12	               sta  a2hexstr+2
+.131e	68		               pla
+.131f	20 cd 12	               jsr  nibtohex
+.1322	8d 80 12	               sta  a2hexstr+3
+.1325	a9 00		               lda  #$00                ; 0 ended string
+.1327	8d 81 12	               sta  a2hexstr+4
+.132a	20 82 0e	               jsr  pop
+.132d			atobin
+.132d	20 47 0e	               jsr  push
+.1330	a2 08		               ldx  #8
+.1332	a0 00		               ldy  #0
+.1334	18		               clc
+.1335	2a		nextbit        rol
+.1336	48		               pha
+.1337	69 00		               adc  #$00
+.1339	29 01		               and  #$01
+.133b	20 cd 12	               jsr  nibtohex
+.133e	99 84 12	               sta  abin,y
+.1341	68		               pla
+.1342	c8		               iny
+.1343	ca		               dex
+.1344	d0 ef		               bne  nextbit
+.1346	a9 00		               lda  #0
+.1348	99 84 12	               sta  abin,y
+.134b	20 82 0e	               jsr  pull
+.134e	60		               rts
+.134f			abinsetmccol
+.134f	20 b5 0e	               jsr  pushreg
+.1352	20 e4 0e	               jsr  popreg
+.1355	60		               rts
+.1356			putabin
+.1356	20 2d 13	               jsr     atobin
+.1359	20 47 0e	               jsr     push
+.135c	a2 84		               ldx     #<abin
+.135e	a0 12		               ldy     #>abin
+.1360	20 51 0d	               jsr     puts
+.1363	20 82 0e	               jsr     pop
+.1366	60		               rts
+.1367			printabin
+.1367	20 47 0e	               jsr     push
+.136a	a2 84		               ldx     #<abin
+.136c	a0 12		               ldy     #>abin
+.136e	20 51 0d	               jsr     puts
+.1371	20 82 0e	               jsr     pop
+.1374	60		               rts
+.1375			putabinfmt
+.1375	08		               php
+.1376	48		               pha
+.1377	a9 25		               lda     #"%"
+.1379	20 4b 0d	               jsr     putch
+.137c	68		               pla
+.137d	20 56 13	               jsr     putabin
+.1380	28		               plp
+.1381	60		               rts
+.1382			putabinxy
+.1382	20 6b 0d	               jsr     gotoxy
+.1385	20 56 13	               jsr     putabin
+.1388	60		               rts
+.1389			putabinfmtxy
+.1389	20 6b 0d	               jsr     gotoxy
+.138c	20 75 13	               jsr     putabinfmt
+.138f	60		               rts
+.1390			atodec
+.1390	20 47 0e	               jsr  push
+.1393	f8		               sed            ; On se place en mode décimal.
+.1394	aa		               tax            ; On déplace a dans x.
+.1395	a0 00		               ldy  #$00      ; On pointe Y au début de la str.
+.1397	a9 00		               lda  #$00      ; 0 dans A.
+.1399	18		nextbit        clc            ; Bit carry a 0.
+.139a	69 01		               adc  #$01      ; Ajoute 1 a A.
+.139c	90 01		               bcc  decx      ; Pas de carry, pas de report.
+.139e	c8		               iny            ; On incrémente Y
+.139f	ca		decx           dex            ; X=X-1
+.13a0	d0 f7		               bne  nextbit   ; Pas encore a 0, on boucle.
+.13a2	48		               pha            ; A sur le stack.
+.13a3	98		               tya            ; Y dans A (MSB)
+.13a4	20 cd 12	               jsr  nibtohex  ; a hex petsci ...
+.13a7	8d 8d 12	               sta  adec      ; ... dans tampon.
+.13aa	68		               pla            ; Récupere A
+.13ab	48		               pha            ;
+.13ac	20 cd 12	               jsr  nibtohex
+.13af	8d 8f 12	               sta  adec+2
+.13b2	68		               pla
+.13b3	6a		               ror
+.13b4	6a		               ror
+.13b5	6a		               ror
+.13b6	6a		               ror
+.13b7	20 cd 12	               jsr  nibtohex
+.13ba	8d 8e 12	               sta  adec+1
+.13bd	d8		               cld            ; On revient en mode binaire.
+.13be	20 82 0e	               jsr  pull
+.13c1	60		               rts
+.13c2			putadec
+.13c2	20 47 0e	               jsr  push
+.13c5	20 90 13	               jsr  atodec
+.13c8	a2 8d		               ldx  #<adec
+.13ca	a0 12		               ldy  #>adec+1
+.13cc	20 51 0d	               jsr  puts
+.13cf	20 82 0e	               jsr  pop
+.13d2	60		               rts
+
+;******  Return to file: p027ex03.asm
+
+
+;******  Processing file: /Users/Locals/C64/00-usbkey32go/d-00-64tass-src/lib/lib-cbm-keyb.asm
+
+.13d3			waitstop
+.13d3	08		            php         ;\ Sauvegarde les drapeaux
+.13d4	48		            pha         ;/  et l'accumulateur.
+.13d5	a9 00		            lda #0      ;\ Efface le tampon
+.13d7	85 c6		            sta 198     ;/  du clavier.
+.13d9	20 ed f6	wait        jsr k_stop  ; Cherche la clef [RUN/STOP].
+.13dc	d0 fb		            bne  wait   ;  Elle n'est pas pesée.
+.13de	68		            pla         ;\ Récupère l'accmulateur et
+.13df	28		            plp         ;/  les drapeaux.
+.13e0	60		            rts
+.13e1			anykey
+.13e1	08		            php         ;\ Sauvegarde les drapeaux
+.13e2	48		            pha         ;/  et l'accumulateur.
+.13e3	a5 cb		nokey       lda 203     ; Lit la matrice de la clef actuelle dans le tampon.
+.13e5	c9 40		            cmp #64     ; Si 64 alors aucune clef n'est appuyée.
+.13e7	f0 fa		            beq nokey   ; On attend qu'il y en aie une.
+.13e9	20 ef 13	            jsr kbfree  ; On attend que le clavier soit relâché.
+.13ec	68		            pla         ;\ Récupère l'accmulateur et
+.13ed	28		            plp         ;/  les drapeaux.
+.13ee	60		            rts
+.13ef			kbfree
+.13ef	08		            php         ;\ Sauvegarde les drapeaux
+.13f0	48		            pha         ;/  et l'accumulateur.
+.13f1	a5 cb		iskey       lda 203     ; Lit la matrice de la clef actuelle dans le tampon.
+.13f3	c9 40		            cmp #64     ; Si 64 alors aucune clef n'est appuyée.
+.13f5	d0 fa		            bne iskey   ; On attend qu'il y en aie aucune.
+.13f7	68		            pla         ;\ Récupère l'accmulateur et
+.13f8	28		            plp         ;/  les drapeaux.
+.13f9	60		            rts
+.13fa			getkey
+.13fa	08		            php         ; Sauvegarde les drapeaux.
+.13fb	20 e4 ff	gkagain     jsr getin   ; Tente de lire une clef.
+.13fe	c9 00		            cmp #0      ; 0 si aucune.
+.1400	f0 f9		            beq gkagain ; Aucune, alors on attend.
+.1402	08		            php         ; Récupère les drapeaux.
+.1403	60		            rts
+.1404			kbflushbuff
+.1404	08		            php         ;\ Sauvegarde les drapeaux
+.1405	48		            pha         ;/  et l'accumulateur.
+.1406	a9 00		            lda #0      ;\ Efface le tampon
+.1408	85 c6		            sta 198     ;/  du clavier.
+.140a	68		            pla         ;\ Récupère l'accmulateur et
+.140b	28		            plp         ;/  les drapeaux.
+.140c	60		            rts
+.140d			waitkey
+.140d	08		            php         ;\ Sauvegarde les drapeaux
+.140e	48		            pha         ;/  et l'accumulateur.
+.140f	8d 49 14	            sta thekey  ; Sauvegarde la clef attendue.
+.1412	a9 00		            lda #0      ;\ Efface le tampon
+.1414	85 c6		            sta 198     ;/  du clavier.
+.1416	20 e4 ff	nogood      jsr getin   ; Tente de lire une clef.
+.1419	cd 49 14	            cmp thekey  ; La compare avec celle attendue.
+.141c	d0 f8		            bne nogood  ; Boucle si ce l'est pas la bonne.
+.141e	20 d2 ff	            jsr chrout  ; L'affiche quand elle est bonne.
+.1421	68		            pla         ;\ Récupère l'accmulateur et
+.1422	28		            plp         ;/  les drapeaux.
+.1423	60		            rts
+.1424			waitspace
+.1424	08		            php         ;\ Sauvegarde les drapeaux
+.1425	48		            pha         ;/  et l'accumulateur.
+.1426	a9 00		            lda #0      ;\ Efface le tampon
+.1428	85 c6		            sta 198     ;/  du clavier.
+.142a	20 0b 0f	nospace     jsr showregs
+.142d	a9 cb		            lda #203    ; Lit la matrice du clavier.
+.142f	c9 3c		            cmp #60     ; 60 dans la matrice = barre d'espace appuyée.
+.1431	d0 f7		            bne nospace
+.1433	68		            pla         ;\ Récupère l'accmulateur et
+.1434	28		            plp         ;/  les drapeaux.
+.1435			waitreturn
+.1435	08		            php         ;\ Sauvegarde les drapeaux
+.1436	48		            pha         ;/  et l'accumulateur.
+.1437	a9 00		            lda #0      ;\ Efface le tampon
+.1439	85 c6		            sta 198     ;/  du clavier.
+.143b	a9 cb		noreturn    lda #203    ; Lit la matrice du clavier.
+.143d	c9 01		            cmp #1      ; 1 dans la matrice = [RETURN] appuyé.
+.143f	08		            php         ; Sauvegarde les drapeaux pour la comparaison.
+.1440	a9 00		            lda #0      ;\ Efface le tampon
+.1442	85 c6		            sta 198     ;/  du clavier.
+.1444	28		            plp         ; Récupère les drapeaux pour la comparaison.
+.1445	d0 f4		            bne noreturn
+.1447	68		            pla         ;\ Récupère l'accmulateur et
+.1448	28		            plp         ;/  les drapeaux.
+>1449	00		thekey      .byte   0
+>144a	01		thecount    .byte   $01
+>144b	00 00 00 00	asciitorom  .byte     $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$0d,$00,$00  ;$00
+>144f	00 00 00 00 00 00 00 00 00 0d 00 00
+>145b	00 00 00 00	            .byte     $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00  ;$10
+>145f	00 00 00 00 00 00 00 00 00 00 00 00
+>146b	20 21 22 23	            .byte     $20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$2a,$2b,$2c,$2d,$2e,$2f  ;$20
+>146f	24 25 26 27 28 29 2a 2b 2c 2d 2e 2f
+>147b	30 31 32 33	            .byte     $30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$3a,$3b,$3c,$3d,$3e,$3f  ;$30
+>147f	34 35 36 37 38 39 3a 3b 3c 3d 3e 3f
+>148b	00 01 02 03	            .byte     $00,$01,$02,$03,$04,$05,$06,$07,$08,$09,$0a,$0b,$0c,$0d,$0e,$0f  ;$40
+>148f	04 05 06 07 08 09 0a 0b 0c 0d 0e 0f
+>149b	10 11 12 13	            .byte     $10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$1a,$1b,$1c,$1d,$1e,$1f  ;$50
+>149f	14 15 16 17 18 19 1a 1b 1c 1d 1e 1f
+>14ab	00 00 00 00	            .byte     $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00  ;$60
+>14af	00 00 00 00 00 00 00 00 00 00 00 00
+>14bb	00 00 00 00	            .byte     $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00  ;$70
+>14bf	00 00 00 00 00 00 00 00 00 00 00 00
+>14cb	00 00 00 00	            .byte     $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00  ;$80
+>14cf	00 00 00 00 00 00 00 00 00 00 00 00
+>14db	00 00 00 00	            .byte     $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00  ;$90
+>14df	00 00 00 00 00 00 00 00 00 00 00 00
+>14eb	60 61 62 63	            .byte     $60,$61,$62,$63,$64,$65,$66,$67,$68,$69,$6a,$6b,$6c,$6d,$6e,$6f  ;$a0
+>14ef	64 65 66 67 68 69 6a 6b 6c 6d 6e 6f
+>14fb	70 71 72 73	            .byte     $70,$71,$72,$73,$74,$75,$76,$77,$78,$79,$7a,$7b,$7c,$7d,$7e,$7f  ;$b0
+>14ff	74 75 76 77 78 79 7a 7b 7c 7d 7e 7f
+>150b	40 41 42 43	            .byte     $40,$41,$42,$43,$44,$45,$46,$47,$48,$49,$4a,$4b,$4c,$4d,$4e,$4f  ;$c0
+>150f	44 45 46 47 48 49 4a 4b 4c 4d 4e 4f
+>151b	50 51 52 53	            .byte     $50,$51,$52,$53,$54,$55,$56,$57,$58,$59,$5a,$5b,$5c,$5d,$5e,$5f  ;$d0
+>151f	54 55 56 57 58 59 5a 5b 5c 5d 5e 5f
+>152b	00 00 00 00	            .byte     $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00  ;$e0
+>152f	00 00 00 00 00 00 00 00 00 00 00 00
+>153b	00 00 00 00	            .byte     $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00  ;$f0
+>153f	00 00 00 00 00 00 00 00 00 00 00 00
+
+;******  Return to file: p027ex03.asm
+
+
+;******  End of listing
