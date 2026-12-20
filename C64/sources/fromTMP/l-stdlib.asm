@@ -49,6 +49,7 @@ memmov
 next     jsr   iszp1adr2
          beq   out
          lda   (zp1),y
+         ;eor   #$80       ; inverse
          sta   (zp2),y
          jsr   inczp1
          jsr   inczp2

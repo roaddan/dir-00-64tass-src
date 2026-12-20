@@ -28,7 +28,7 @@ scrinit
          sta vbakgnd ; ... fond.
          lda #smajmin; jeu car. min/maj
          jsr putch   ; le selectionne.
-         jsr cls     ; efface l'ecran.
+         ;jsr cls     ; efface l'ecran.
          pla         ; recupere acc.
          plp         ; ... et status.
          rts         ; bebye!

@@ -48,7 +48,7 @@ inscreen       #print      str
                jsr   pop
 chkstp         jsr   kstop
                beq   out
-               #movmem  $0400,$0400+(40*5),$0400+(40*10)
+               #movmem  $0400,$0400+(40*11),$0400+(40*12)
 ;               jmp   loop
 out            ;jsr   scrinit
                ;jsr   cls

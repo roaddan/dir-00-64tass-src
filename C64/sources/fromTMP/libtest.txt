@@ -1,7 +1,7 @@
 
 ; 64tass Turbo Assembler Macro V1.59.3120 listing file
 ; 64tass -C -m -a -I /Users/Locals/CBM/00-usbkey32go/dir-00-64tass-src/C64/lib/libstd -i -L libtest.txt -o libtest.prg libtest.asm
-; Sat Dec 19 23:12:55 2026
+; Sat Dec 19 23:40:25 2026
 
 ;Offset	;Hex		;Source
 
@@ -344,7 +344,7 @@
 >080a	32
 >080b	00		         .byte eot    ; fin du texte
 >080c	00 00		bcmd1    .word eot    ; fin prog basic
-.080e	4c 59 0a	         jmp main
+.080e	4c 56 0a	         jmp main
 
 ;******  Return to file: libtest.asm
 
@@ -390,28 +390,28 @@
 >083e	00 00		         .word $00
 >0840	00		         .byte 0    ; 0 ended string
 .0841			putrahex
-.0841	20 07 0a	         jsr   push
+.0841	20 04 0a	         jsr   push
 .0844	20 24 08	         jsr   atohex
 .0847	a2 3d		         ldx #<a2hexcod
 .0849	a0 08		         ldy #>a2hexcod
-.084b	20 a9 08	         jsr puts
-.084e	20 34 0a	         jsr   pop
+.084b	20 a6 08	         jsr puts
+.084e	20 31 0a	         jsr   pop
 .0851	60		         rts
 .0852			putrahexxy
-.0852	20 07 0a	         jsr   push
+.0852	20 04 0a	         jsr   push
 .0855	20 24 08	         jsr atohex
 .0858	a2 3b		         ldx #<a2hexpos
 .085a	a0 08		         ldy #>a2hexpos
-.085c	20 bf 08	         jsr putsxy
-.085f	20 34 0a	         jsr   pop
+.085c	20 bc 08	         jsr putsxy
+.085f	20 31 0a	         jsr   pop
 .0862	60		         rts
 .0863			putrahexcxy
-.0863	20 07 0a	         jsr   push
+.0863	20 04 0a	         jsr   push
 .0866	20 24 08	         jsr   atohex
 .0869	a2 3a		         ldx #<a2hexcol
 .086b	a0 08		         ldy #>a2hexcol
-.086d	20 d9 08	         jsr putscxy
-.0870	20 34 0a	         jsr   pop
+.086d	20 d6 08	         jsr putscxy
+.0870	20 31 0a	         jsr   pop
 .0873	60		         rts
 
 ;******  Return to file: libtest.asm
@@ -430,366 +430,365 @@
 .0882	8d 21 d0	         sta vbakgnd ; ... fond.
 .0885	a9 0e		         lda #smajmin; jeu car. min/maj
 .0887	20 d2 ff	         jsr putch   ; le selectionne.
-.088a	20 90 08	         jsr cls     ; efface l'ecran.
-.088d	68		         pla         ; recupere acc.
-.088e	28		         plp         ; ... et status.
-.088f	60		         rts         ; bebye!
-.0890			cls
-.0890	08		         php         ; sauve status
-.0891	48		         pha         ; ... et acc.
-.0892	a9 93		         lda #sclear ; efface l'ecran.
-.0894	20 d2 ff	         jsr putch   ; l'execcute.
-.0897	68		         pla         ; recupere acc.
-.0898	28		         plp         ; ... et status.
-.0899	60		         rts         ; bebye!
-.089a			gotoxy
-.089a	08		         php         ; sauve status
-.089b	48		         pha         ; ... et acc.
-.089c	8a		         txa         ;x->a
-.089d	48		         pha         ;a-> sur stack
-.089e	98		         tya         ;y->a
-.089f	aa		         tax         ;a->x
-.08a0	68		         pla         ;stack->a
-.08a1	a8		         tay         ;a->y
-.08a2	18		         clc         ;c=0 pour set
-.08a3	20 f0 ff	         jsr vplot   ;positionne
-.08a6	68		         pla         ;recupere acc.
-.08a7	28		         plp         ;... et status.
-.08a8	60		         rts         ; bebye!
-.08a9			puts
-.08a9	08		         php        ;sauvegarde status
-.08aa	48		         pha        ;... et acc.
-.08ab	86 fb		         stx zp1    ;place l'adresse
-.08ad	84 fc		         sty zp1+1  ;... sur zp1.
-.08af	a0 00		         ldy #$00   ;index a zero.
-.08b1			szp1
-.08b1	b1 fb		next     lda (zp1),y;lit caractere.
-.08b3	f0 07		         beq out    ;$00? oui on sort.
-.08b5	20 d2 ff	         jsr putch  ;non, on l'affiche
-.08b8	c8		         iny        ;avance index.
-.08b9	4c b1 08	         jmp next   ;au prochain.
-.08bc	68		out      pla        ; recupere acc.
-.08bd	28		         plp        ; ... et status.
-.08be	60		         rts        ; bebye!
-.08bf			putsxy
-.08bf	08		         php        ;sauvegarde status
-.08c0	48		         pha        ;... et acc.
-.08c1	86 fb		         stx zp1    ;lsb adr dans zp1
-.08c3	84 fc		         sty zp1+1  ;msb adr dans zp1+1
-.08c5	a0 00		         ldy #$00   ;index a 0
-.08c7			xyszp1
-.08c7	b1 fb		         lda (zp1),y;chrg et tfr la
-.08c9	aa		         tax        ; coordonnee x
-.08ca	c8		         iny        ;inc index
-.08cb	98		         tya        ;place y sur
-.08cc	48		         pha        ; la pile
-.08cd	b1 fb		         lda (zp1),y;chrg et tfr la
-.08cf	a8		         tay        ; coordonnee y
-.08d0	20 9a 08	         jsr gotoxy ;positionne curseur
-.08d3	68		         pla        ;recupere
-.08d4	a8		         tay        ;y de la pile
-.08d5	c8		         iny        ;avancel<index
-.08d6	4c b1 08	         jmp szp1   ;saute vers puts
-.08d9			putscxy
-.08d9	08		         php        ;sauvegarde status
-.08da	48		         pha        ;... et acc.
-.08db	86 fb		         stx zp1    ;lsb adr dans zp1
-.08dd	84 fc		         sty zp1+1  ;msb adr dans zp1+1
-.08df	a0 00		         ldy #$00   ;index a 0
-.08e1	b1 fb		         lda (zp1),y;chrg la couleur
-.08e3	8d 86 02	         sta carcol ;... des caracteres.
-.08e6	c8		         iny        ;incremente l'index
-.08e7	4c c7 08	         jmp xyszp1 ;saute vers putsxy
-.08ea			cursor
-.08ea	08		         php        ;sauvegarde status
-.08eb	48		         pha        ;... et acc.
-.08ec	90 12		         bcc repla  ;c=1 alors replacrs
-.08ee	20 f0 ff	sauve    jsr vplot  ;c=0 get crs pos
-.08f1	8c fd 03	         sty cx     ;sauve pos x
-.08f4	8e fe 03	         stx cy     ;sauve pos y
-.08f7	ad 86 02	         lda carcol ;lit la couleur
-.08fa	8d fc 03	         sta bcol   ;sauve la couleur
-.08fd	4c 0f 09	         jmp out    ;on sort
-.0900	ae fe 03	repla    ldx cy     ;chrg x dans y.
-.0903	ac fd 03	         ldy cx     ;chrg y dans x
-.0906	20 f0 ff	         jsr vplot  ;positionne curs
-.0909	ad fc 03	         lda bcol   ;chrg la couleur
-.090c	8d 86 02	         sta carcol ;ecrit la couleur
-.090f	68		out      pla        ; recupere acc.
-.0910	28		         plp        ; ... et status.
-.0911	60		         rts        ; bebye!
+.088a	68		         pla         ; recupere acc.
+.088b	28		         plp         ; ... et status.
+.088c	60		         rts         ; bebye!
+.088d			cls
+.088d	08		         php         ; sauve status
+.088e	48		         pha         ; ... et acc.
+.088f	a9 93		         lda #sclear ; efface l'ecran.
+.0891	20 d2 ff	         jsr putch   ; l'execcute.
+.0894	68		         pla         ; recupere acc.
+.0895	28		         plp         ; ... et status.
+.0896	60		         rts         ; bebye!
+.0897			gotoxy
+.0897	08		         php         ; sauve status
+.0898	48		         pha         ; ... et acc.
+.0899	8a		         txa         ;x->a
+.089a	48		         pha         ;a-> sur stack
+.089b	98		         tya         ;y->a
+.089c	aa		         tax         ;a->x
+.089d	68		         pla         ;stack->a
+.089e	a8		         tay         ;a->y
+.089f	18		         clc         ;c=0 pour set
+.08a0	20 f0 ff	         jsr vplot   ;positionne
+.08a3	68		         pla         ;recupere acc.
+.08a4	28		         plp         ;... et status.
+.08a5	60		         rts         ; bebye!
+.08a6			puts
+.08a6	08		         php        ;sauvegarde status
+.08a7	48		         pha        ;... et acc.
+.08a8	86 fb		         stx zp1    ;place l'adresse
+.08aa	84 fc		         sty zp1+1  ;... sur zp1.
+.08ac	a0 00		         ldy #$00   ;index a zero.
+.08ae			szp1
+.08ae	b1 fb		next     lda (zp1),y;lit caractere.
+.08b0	f0 07		         beq out    ;$00? oui on sort.
+.08b2	20 d2 ff	         jsr putch  ;non, on l'affiche
+.08b5	c8		         iny        ;avance index.
+.08b6	4c ae 08	         jmp next   ;au prochain.
+.08b9	68		out      pla        ; recupere acc.
+.08ba	28		         plp        ; ... et status.
+.08bb	60		         rts        ; bebye!
+.08bc			putsxy
+.08bc	08		         php        ;sauvegarde status
+.08bd	48		         pha        ;... et acc.
+.08be	86 fb		         stx zp1    ;lsb adr dans zp1
+.08c0	84 fc		         sty zp1+1  ;msb adr dans zp1+1
+.08c2	a0 00		         ldy #$00   ;index a 0
+.08c4			xyszp1
+.08c4	b1 fb		         lda (zp1),y;chrg et tfr la
+.08c6	aa		         tax        ; coordonnee x
+.08c7	c8		         iny        ;inc index
+.08c8	98		         tya        ;place y sur
+.08c9	48		         pha        ; la pile
+.08ca	b1 fb		         lda (zp1),y;chrg et tfr la
+.08cc	a8		         tay        ; coordonnee y
+.08cd	20 97 08	         jsr gotoxy ;positionne curseur
+.08d0	68		         pla        ;recupere
+.08d1	a8		         tay        ;y de la pile
+.08d2	c8		         iny        ;avancel<index
+.08d3	4c ae 08	         jmp szp1   ;saute vers puts
+.08d6			putscxy
+.08d6	08		         php        ;sauvegarde status
+.08d7	48		         pha        ;... et acc.
+.08d8	86 fb		         stx zp1    ;lsb adr dans zp1
+.08da	84 fc		         sty zp1+1  ;msb adr dans zp1+1
+.08dc	a0 00		         ldy #$00   ;index a 0
+.08de	b1 fb		         lda (zp1),y;chrg la couleur
+.08e0	8d 86 02	         sta carcol ;... des caracteres.
+.08e3	c8		         iny        ;incremente l'index
+.08e4	4c c4 08	         jmp xyszp1 ;saute vers putsxy
+.08e7			cursor
+.08e7	08		         php        ;sauvegarde status
+.08e8	48		         pha        ;... et acc.
+.08e9	90 12		         bcc repla  ;c=1 alors replacrs
+.08eb	20 f0 ff	sauve    jsr vplot  ;c=0 get crs pos
+.08ee	8c fd 03	         sty cx     ;sauve pos x
+.08f1	8e fe 03	         stx cy     ;sauve pos y
+.08f4	ad 86 02	         lda carcol ;lit la couleur
+.08f7	8d fc 03	         sta bcol   ;sauve la couleur
+.08fa	4c 0c 09	         jmp out    ;on sort
+.08fd	ae fe 03	repla    ldx cy     ;chrg x dans y.
+.0900	ac fd 03	         ldy cx     ;chrg y dans x
+.0903	20 f0 ff	         jsr vplot  ;positionne curs
+.0906	ad fc 03	         lda bcol   ;chrg la couleur
+.0909	8d 86 02	         sta carcol ;ecrit la couleur
+.090c	68		out      pla        ; recupere acc.
+.090d	28		         plp        ; ... et status.
+.090e	60		         rts        ; bebye!
 =$03fc			bcol     = libre3fc ;$03fc
 =1021			cx       = bcol+1   ;$03fd
 =1022			cy       = bcol+2   ;$03fe
-.0912			cursave
-.0912	08		         php        ;sauvegarde status
-.0913	48		         pha        ;... et acc.
-.0914	38		         sec        ;c=1 pour sauvegarde
-.0915			curs
-.0915	20 ea 08	         jsr cursor
-.0918	68		         pla         ; recupere acc.
-.0919	28		         plp         ; ... et status.
-.091a	60		         rts         ; bebye!
-.091b			curput
-.091b	08		         php        ;sauvegarde status
-.091c	48		         pha        ;... et acc.
-.091d	18		         clc        ;c=0 pour recuperer
-.091e	4c 15 09	         jmp curs   ;saute au point d
-.0921			inczp1
-.0921	08		         php        ;sauvegarde status
-.0922	48		         pha        ;... et acc.
-.0923	18		         clc        ;c=0 pour adc
-.0924	a5 fb		         lda zp1    ;chrg le lsb
-.0926	69 01		         adc #$01   ;y ajoute 1
-.0928	85 fb		         sta zp1    ;sauve le lsb
-.092a	90 02		         bcc norep  ;c=0 pas de report
-.092c	e6 fc		         inc zp1+1  ;fait report au msb
-.092e	68		norep    pla        ;recupere acc.
-.092f	28		         plp        ;... et status.
-.0930	60		         rts        ;bebye!
-.0931			deczp1
-.0931	08		         php        ;sauvegarde status
-.0932	48		         pha        ;... et acc.
-.0933	a5 fb		         lda zp1    ;chrg le lsb.
-.0935	38		         sec        ;c=1 pour sbc
-.0936	e9 01		         sbc #$01   ;soustrait 1
-.0938	85 fb		         sta zp1    ;sauve le lsb
-.093a	b0 02		         bcs nobor  ;c=1 pas d'emprunt
-.093c	c6 fc		         dec zp1+1  ;reporte l'emprunt
-.093e	68		nobor    pla        ;recupere acc.
-.093f	28		         plp        ;... et status.
-.0940	60		         rts        ;bebye!
-.0941			inczp2
-.0941	08		         php        ;sauvegarde status
-.0942	48		         pha        ;... et acc.
-.0943	18		         clc        ;c=0 pour adc
-.0944	a5 fd		         lda zp2    ;chrg le lab
-.0946	69 01		         adc #$01   ;y ajoute 1
-.0948	85 fd		         sta zp2    ;sauve le lsb
-.094a	90 02		         bcc norep  ;c=0 pas de report
-.094c	e6 fe		         inc zp2+1  ;fait report au msb
-.094e	68		norep    pla        ;recupere acc.
-.094f	28		         plp        ;... et status.
-.0950	60		         rts        ;bebye!
-.0951			deczp2
-.0951	08		         php        ;sauvegarde status
-.0952	48		         pha        ;... et acc.
-.0953	a5 fd		         lda zp2    ;chrg le lsb
-.0955	38		         sec        ;c=1 pour sbc
-.0956	e9 01		         sbc #$01   ;soustrait 1
-.0958	85 fd		         sta zp2    ;sauve le lsb
-.095a	b0 02		         bcs nobor  ;c=1 pas d'emprunt
-.095c	c6 fe		         dec zp2+1  ;reporte l'emprunt
-.095e	68		nobor    pla        ;recupere acc.
-.095f	28		         plp        ;... et status.
-.0960	60		         rts        ;bebye!
+.090f			cursave
+.090f	08		         php        ;sauvegarde status
+.0910	48		         pha        ;... et acc.
+.0911	38		         sec        ;c=1 pour sauvegarde
+.0912			curs
+.0912	20 e7 08	         jsr cursor
+.0915	68		         pla         ; recupere acc.
+.0916	28		         plp         ; ... et status.
+.0917	60		         rts         ; bebye!
+.0918			curput
+.0918	08		         php        ;sauvegarde status
+.0919	48		         pha        ;... et acc.
+.091a	18		         clc        ;c=0 pour recuperer
+.091b	4c 12 09	         jmp curs   ;saute au point d
+.091e			inczp1
+.091e	08		         php        ;sauvegarde status
+.091f	48		         pha        ;... et acc.
+.0920	18		         clc        ;c=0 pour adc
+.0921	a5 fb		         lda zp1    ;chrg le lsb
+.0923	69 01		         adc #$01   ;y ajoute 1
+.0925	85 fb		         sta zp1    ;sauve le lsb
+.0927	90 02		         bcc norep  ;c=0 pas de report
+.0929	e6 fc		         inc zp1+1  ;fait report au msb
+.092b	68		norep    pla        ;recupere acc.
+.092c	28		         plp        ;... et status.
+.092d	60		         rts        ;bebye!
+.092e			deczp1
+.092e	08		         php        ;sauvegarde status
+.092f	48		         pha        ;... et acc.
+.0930	a5 fb		         lda zp1    ;chrg le lsb.
+.0932	38		         sec        ;c=1 pour sbc
+.0933	e9 01		         sbc #$01   ;soustrait 1
+.0935	85 fb		         sta zp1    ;sauve le lsb
+.0937	b0 02		         bcs nobor  ;c=1 pas d'emprunt
+.0939	c6 fc		         dec zp1+1  ;reporte l'emprunt
+.093b	68		nobor    pla        ;recupere acc.
+.093c	28		         plp        ;... et status.
+.093d	60		         rts        ;bebye!
+.093e			inczp2
+.093e	08		         php        ;sauvegarde status
+.093f	48		         pha        ;... et acc.
+.0940	18		         clc        ;c=0 pour adc
+.0941	a5 fd		         lda zp2    ;chrg le lab
+.0943	69 01		         adc #$01   ;y ajoute 1
+.0945	85 fd		         sta zp2    ;sauve le lsb
+.0947	90 02		         bcc norep  ;c=0 pas de report
+.0949	e6 fe		         inc zp2+1  ;fait report au msb
+.094b	68		norep    pla        ;recupere acc.
+.094c	28		         plp        ;... et status.
+.094d	60		         rts        ;bebye!
+.094e			deczp2
+.094e	08		         php        ;sauvegarde status
+.094f	48		         pha        ;... et acc.
+.0950	a5 fd		         lda zp2    ;chrg le lsb
+.0952	38		         sec        ;c=1 pour sbc
+.0953	e9 01		         sbc #$01   ;soustrait 1
+.0955	85 fd		         sta zp2    ;sauve le lsb
+.0957	b0 02		         bcs nobor  ;c=1 pas d'emprunt
+.0959	c6 fe		         dec zp2+1  ;reporte l'emprunt
+.095b	68		nobor    pla        ;recupere acc.
+.095c	28		         plp        ;... et status.
+.095d	60		         rts        ;bebye!
 
 ;******  Return to file: libtest.asm
 
 
 ;******  Processing file: l-stdlib.asm
 
-.0961			memmov
-.0961	20 9d 09	         jsr   pushall
-.0964	ad ab 02	         lda   adr1
-.0967	85 fb		         sta   zp1
-.0969	ad ac 02	         lda   adr1+1
-.096c	85 fc		         sta   zp1+1
-.096e	ad af 02	         lda   adr3
-.0971	85 fd		         sta   zp2
-.0973	ad b0 02	         lda   adr3+1
-.0976	85 fe		         sta   zp2+1
-.0978	a0 00		         ldy   #$00
-.097a	20 90 09	next     jsr   iszp1adr2
-.097d	f0 0d		         beq   out
-.097f	b1 fb		         lda   (zp1),y
-.0981	91 fd		         sta   (zp2),y
-.0983	20 21 09	         jsr   inczp1
-.0986	20 41 09	         jsr   inczp2
-.0989	4c 7a 09	         jmp   next
-.098c	20 d6 09	out      jsr   popall
-.098f	60		         rts
-.0990			iszp1adr2
-.0990	a5 fb		         lda   $fb
-.0992	cd ad 02	         cmp   adr2
-.0995	d0 05		         bne   out
-.0997	a5 fc		         lda   $fc
-.0999	cd ae 02	         cmp   adr2+1
-.099c	60		out      rts
+.095e			memmov
+.095e	20 9a 09	         jsr   pushall
+.0961	ad ab 02	         lda   adr1
+.0964	85 fb		         sta   zp1
+.0966	ad ac 02	         lda   adr1+1
+.0969	85 fc		         sta   zp1+1
+.096b	ad af 02	         lda   adr3
+.096e	85 fd		         sta   zp2
+.0970	ad b0 02	         lda   adr3+1
+.0973	85 fe		         sta   zp2+1
+.0975	a0 00		         ldy   #$00
+.0977	20 8d 09	next     jsr   iszp1adr2
+.097a	f0 0d		         beq   out
+.097c	b1 fb		         lda   (zp1),y
+.097e	91 fd		         sta   (zp2),y
+.0980	20 1e 09	         jsr   inczp1
+.0983	20 3e 09	         jsr   inczp2
+.0986	4c 77 09	         jmp   next
+.0989	20 d3 09	out      jsr   popall
+.098c	60		         rts
+.098d			iszp1adr2
+.098d	a5 fb		         lda   $fb
+.098f	cd ad 02	         cmp   adr2
+.0992	d0 05		         bne   out
+.0994	a5 fc		         lda   $fc
+.0996	cd ae 02	         cmp   adr2+1
+.0999	60		out      rts
 
 ;******  Return to file: libtest.asm
 
 
 ;******  Processing file: l-stack.asm
 
-.099d			pushall
-.099d	08		         php      ;place sr sur la pile
-.099e	8d a9 02	         sta ra   ;sauve acc.
-.09a1	68		         pla      ;prend sr de la pile
-.09a2	8d aa 02	         sta sr   ;sauve reg status
-.09a5	68		         pla     ;s>pch
-.09a6	8d a7 02	         sta pc   ;sauve pcl
-.09a9	68		         pla      ;s>
-.09aa	8d a8 02	         sta pc+1 ;sauve pch
-.09ad	a5 fb		         lda $fb  ;chrg lsb de ptr zp1
+.099a			pushall
+.099a	08		         php      ;place sr sur la pile
+.099b	8d a9 02	         sta ra   ;sauve acc.
+.099e	68		         pla      ;prend sr de la pile
+.099f	8d aa 02	         sta sr   ;sauve reg status
+.09a2	68		         pla     ;s>pch
+.09a3	8d a7 02	         sta pc   ;sauve pcl
+.09a6	68		         pla      ;s>
+.09a7	8d a8 02	         sta pc+1 ;sauve pch
+.09aa	a5 fb		         lda $fb  ;chrg lsb de ptr zp1
+.09ac	48		         pha      ;le place sur la pile
+.09ad	a5 fc		         lda $fc  ;chrg msb ptr zp1
 .09af	48		         pha      ;le place sur la pile
-.09b0	a5 fc		         lda $fc  ;chrg msb ptr zp1
+.09b0	a5 fd		         lda $fd  ;chrg lsb ptr zp2
 .09b2	48		         pha      ;le place sur la pile
-.09b3	a5 fd		         lda $fd  ;chrg lsb ptr zp2
+.09b3	a5 fe		         lda $fe  ;chrg msb ptr zp2
 .09b5	48		         pha      ;le place sur la pile
-.09b6	a5 fe		         lda $fe  ;chrg msb ptr zp2
-.09b8	48		         pha      ;le place sur la pile
-.09b9	ad aa 02	         lda sr   ;chrg sr et le
-.09bc	48		         pha      ;le place sur la pile
-.09bd	ad a9 02	         lda ra   ;chrg acc. et le
-.09c0	48		         pha      ;le place sur la pile
-.09c1	8a		         txa      ;tfr x dans a et le
-.09c2	48		         pha      ;le place sur la pile
-.09c3	98		         tya      ;tfr y dans a et le
-.09c4	48		         pha      ; place sur la pile.
-.09c5	ad a8 02	         lda pc+1 ;chrg pch et le
-.09c8	48		         pha      ;le place sur la pile
-.09c9	ad a7 02	         lda pc   ;chrg pcl et le
-.09cc	48		         pha      ;le place sur la pile
-.09cd	ad aa 02	         lda sr   ;recup. reg. status
-.09d0	48		         pha      ;le place sur la pile
-.09d1	ad a9 02	         lda ra   ;recup. acc.
-.09d4	28		         plp      ;recup. sr de la pile
-.09d5	60		         rts      ;retour.
-.09d6			popall
-.09d6	68		         pla      ;recup pcl de la pile
-.09d7	8d a7 02	         sta pc   ;sauve pcl
-.09da	68		         pla      ;recup pch de la pile
-.09db	8d a8 02	         sta pc+1 ;sauve pch
-.09de	68		         pla      ;recup. y de la pile
-.09df	a8		         tay      ; et le transfert
-.09e0	68		         pla      ;recup. x de la pile
-.09e1	aa		         tax      ; et le transfert
-.09e2	68		         pla      ;recup. a de la pile
-.09e3	8d a9 02	         sta ra   ; et le sauvegarde
-.09e6	68		         pla      ;recup sr de la pile
-.09e7	8d aa 02	         sta sr   ; et le sauvegarde
-.09ea	68		         pla      ;recup. msb de zpage2
-.09eb	85 fe		         sta $fe  ; et le replace.
-.09ed	68		         pla      ;recup. lsb de zpage2
-.09ee	85 fd		         sta $fd  ; et le replace.
-.09f0	68		         pla      ;recup. msb de zpage1
-.09f1	85 fc		         sta $fc  ; et le replace.
-.09f3	68		         pla      ;recup. lsb de zpage1
-.09f4	85 fb		         sta $fb  ; et le replace.
-.09f6	ad a8 02	         lda pc+1 ;recup le msb de pc
-.09f9	48		         pha      ; replace sur la pile
-.09fa	ad a7 02	         lda pc   ;recup le lsb de pc
-.09fd	48		         pha      ; replace sur la pile
-.09fe	ad aa 02	         lda sr   ;recup. reg. status
-.0a01	48		         pha      ; replace sur la pile
-.0a02	ad a9 02	         lda ra   ;recup reg. acc.
-.0a05	28		         plp      ;recup. reg status
-.0a06	60		         rts
-.0a07			push
-.0a07	08		         php      ;place sr sur la pile
-.0a08	8d a9 02	         sta ra   ;sauve acc.
-.0a0b	68		         pla      ;prend sr de la pile
-.0a0c	8d aa 02	         sta sr   ;sauve reg status
-.0a0f	68		         pla     ;s>pch
-.0a10	8d a7 02	         sta pc   ;sauve pcl
-.0a13	68		         pla      ;s>
-.0a14	8d a8 02	         sta pc+1 ;sauve pch
-.0a17	ad aa 02	         lda sr   ;chrg sr et le
-.0a1a	48		         pha      ;le place sur la pile
-.0a1b	ad a9 02	         lda ra   ;chrg acc. et le
-.0a1e	48		         pha      ;le place sur la pile
-.0a1f	8a		         txa      ;tfr x dans a et le
-.0a20	48		         pha      ;le place sur la pile
-.0a21	98		         tya      ;tfr y dans a et le
-.0a22	48		         pha      ; place sur la pile.
-.0a23	ad a8 02	         lda pc+1 ;chrg pch et le
-.0a26	48		         pha      ;le place sur la pile
-.0a27	ad a7 02	         lda pc   ;chrg pcl et le
-.0a2a	48		         pha      ;le place sur la pile
-.0a2b	ad aa 02	         lda sr   ;recup. reg. status
-.0a2e	48		         pha      ;le place sur la pile
-.0a2f	ad a9 02	         lda ra   ;recup. acc.
-.0a32	28		         plp      ;recup. sr de la pile
-.0a33	60		         rts      ;retour.
-.0a34			pop
-.0a34	68		         pla      ;recup pcl de la pile
-.0a35	8d a7 02	         sta pc   ;sauve pcl
-.0a38	68		         pla      ;recup pch de la pile
-.0a39	8d a8 02	         sta pc+1 ;sauve pch
-.0a3c	68		         pla      ;recup. y de la pile
-.0a3d	a8		         tay      ; et le transfert
-.0a3e	68		         pla      ;recup. x de la pile
-.0a3f	aa		         tax      ; et le transfert
-.0a40	68		         pla      ;recup. a de la pile
-.0a41	8d a9 02	         sta ra   ; et le sauvegarde
-.0a44	68		         pla      ;recup sr de la pile
-.0a45	8d aa 02	         sta sr   ; et le sauvegarde
-.0a48	ad a8 02	         lda pc+1 ;recup le msb de pc
-.0a4b	48		         pha      ; replace sur la pile
-.0a4c	ad a7 02	         lda pc   ;recup le lsb de pc
-.0a4f	48		         pha      ; replace sur la pile
-.0a50	ad aa 02	         lda sr   ;recup. reg. status
-.0a53	48		         pha      ; replace sur la pile
-.0a54	ad a9 02	         lda ra   ;recup reg. acc.
-.0a57	28		         plp      ;recup. reg status
-.0a58	60		         rts
+.09b6	ad aa 02	         lda sr   ;chrg sr et le
+.09b9	48		         pha      ;le place sur la pile
+.09ba	ad a9 02	         lda ra   ;chrg acc. et le
+.09bd	48		         pha      ;le place sur la pile
+.09be	8a		         txa      ;tfr x dans a et le
+.09bf	48		         pha      ;le place sur la pile
+.09c0	98		         tya      ;tfr y dans a et le
+.09c1	48		         pha      ; place sur la pile.
+.09c2	ad a8 02	         lda pc+1 ;chrg pch et le
+.09c5	48		         pha      ;le place sur la pile
+.09c6	ad a7 02	         lda pc   ;chrg pcl et le
+.09c9	48		         pha      ;le place sur la pile
+.09ca	ad aa 02	         lda sr   ;recup. reg. status
+.09cd	48		         pha      ;le place sur la pile
+.09ce	ad a9 02	         lda ra   ;recup. acc.
+.09d1	28		         plp      ;recup. sr de la pile
+.09d2	60		         rts      ;retour.
+.09d3			popall
+.09d3	68		         pla      ;recup pcl de la pile
+.09d4	8d a7 02	         sta pc   ;sauve pcl
+.09d7	68		         pla      ;recup pch de la pile
+.09d8	8d a8 02	         sta pc+1 ;sauve pch
+.09db	68		         pla      ;recup. y de la pile
+.09dc	a8		         tay      ; et le transfert
+.09dd	68		         pla      ;recup. x de la pile
+.09de	aa		         tax      ; et le transfert
+.09df	68		         pla      ;recup. a de la pile
+.09e0	8d a9 02	         sta ra   ; et le sauvegarde
+.09e3	68		         pla      ;recup sr de la pile
+.09e4	8d aa 02	         sta sr   ; et le sauvegarde
+.09e7	68		         pla      ;recup. msb de zpage2
+.09e8	85 fe		         sta $fe  ; et le replace.
+.09ea	68		         pla      ;recup. lsb de zpage2
+.09eb	85 fd		         sta $fd  ; et le replace.
+.09ed	68		         pla      ;recup. msb de zpage1
+.09ee	85 fc		         sta $fc  ; et le replace.
+.09f0	68		         pla      ;recup. lsb de zpage1
+.09f1	85 fb		         sta $fb  ; et le replace.
+.09f3	ad a8 02	         lda pc+1 ;recup le msb de pc
+.09f6	48		         pha      ; replace sur la pile
+.09f7	ad a7 02	         lda pc   ;recup le lsb de pc
+.09fa	48		         pha      ; replace sur la pile
+.09fb	ad aa 02	         lda sr   ;recup. reg. status
+.09fe	48		         pha      ; replace sur la pile
+.09ff	ad a9 02	         lda ra   ;recup reg. acc.
+.0a02	28		         plp      ;recup. reg status
+.0a03	60		         rts
+.0a04			push
+.0a04	08		         php      ;place sr sur la pile
+.0a05	8d a9 02	         sta ra   ;sauve acc.
+.0a08	68		         pla      ;prend sr de la pile
+.0a09	8d aa 02	         sta sr   ;sauve reg status
+.0a0c	68		         pla     ;s>pch
+.0a0d	8d a7 02	         sta pc   ;sauve pcl
+.0a10	68		         pla      ;s>
+.0a11	8d a8 02	         sta pc+1 ;sauve pch
+.0a14	ad aa 02	         lda sr   ;chrg sr et le
+.0a17	48		         pha      ;le place sur la pile
+.0a18	ad a9 02	         lda ra   ;chrg acc. et le
+.0a1b	48		         pha      ;le place sur la pile
+.0a1c	8a		         txa      ;tfr x dans a et le
+.0a1d	48		         pha      ;le place sur la pile
+.0a1e	98		         tya      ;tfr y dans a et le
+.0a1f	48		         pha      ; place sur la pile.
+.0a20	ad a8 02	         lda pc+1 ;chrg pch et le
+.0a23	48		         pha      ;le place sur la pile
+.0a24	ad a7 02	         lda pc   ;chrg pcl et le
+.0a27	48		         pha      ;le place sur la pile
+.0a28	ad aa 02	         lda sr   ;recup. reg. status
+.0a2b	48		         pha      ;le place sur la pile
+.0a2c	ad a9 02	         lda ra   ;recup. acc.
+.0a2f	28		         plp      ;recup. sr de la pile
+.0a30	60		         rts      ;retour.
+.0a31			pop
+.0a31	68		         pla      ;recup pcl de la pile
+.0a32	8d a7 02	         sta pc   ;sauve pcl
+.0a35	68		         pla      ;recup pch de la pile
+.0a36	8d a8 02	         sta pc+1 ;sauve pch
+.0a39	68		         pla      ;recup. y de la pile
+.0a3a	a8		         tay      ; et le transfert
+.0a3b	68		         pla      ;recup. x de la pile
+.0a3c	aa		         tax      ; et le transfert
+.0a3d	68		         pla      ;recup. a de la pile
+.0a3e	8d a9 02	         sta ra   ; et le sauvegarde
+.0a41	68		         pla      ;recup sr de la pile
+.0a42	8d aa 02	         sta sr   ; et le sauvegarde
+.0a45	ad a8 02	         lda pc+1 ;recup le msb de pc
+.0a48	48		         pha      ; replace sur la pile
+.0a49	ad a7 02	         lda pc   ;recup le lsb de pc
+.0a4c	48		         pha      ; replace sur la pile
+.0a4d	ad aa 02	         lda sr   ;recup. reg. status
+.0a50	48		         pha      ; replace sur la pile
+.0a51	ad a9 02	         lda ra   ;recup reg. acc.
+.0a54	28		         plp      ;recup. reg status
+.0a55	60		         rts
 
 ;******  Return to file: libtest.asm
 
-.0a59			main
-.0a59	08		               php
-.0a5a	48		               pha
-.0a5b	20 74 08	               jsr   scrinit        ; prepare l'ecran
-.0a5e	a9 00		loop           lda   #$00           ; chrg caractere
-.0a60	20 d2 ff	               jsr   putch          ; l'affiche
-.0a63	20 07 0a	               jsr   push
-.0a66	20 9d 09	               jsr   pushall
-.0a69	ee 5f 0a	               inc   loop+1
-.0a6c	ee c0 0a	               inc   cxystr
-.0a6f	ad c0 0a	               lda   cxystr
-.0a72	29 0f		               and   #$0f
-.0a74	8d c0 0a	               sta   cxystr
-.0a77	ee c2 0a	               inc   cxystr+2
-.0a7a	ad c2 0a	               lda   cxystr+2
-.0a7d	c9 19		               cmp   #25
-.0a7f	30 05		               bmi   inscreen
-.0a81	a9 00		               lda   #$00
-.0a83	8d c2 0a	               sta   cxystr+2
-.0a86			inscreen
-.0a86	a2 c3		         ldx #<str
-.0a88	a0 0a		         ldy #>str
-.0a8a	20 a9 08	         jsr puts
-.0a8d	20 d6 09	               jsr   popall
-.0a90	20 34 0a	               jsr   pop
-.0a93	20 ed f6	chkstp         jsr   kstop
-.0a96	f0 25		               beq   out
-.0a98	08		         php
-.0a99	48		         pha
-.0a9a	a9 00		         lda #<$0400
-.0a9c	8d ab 02	         sta adr1
-.0a9f	a9 04		         lda #>$0400
-.0aa1	8d ac 02	         sta adr1+1
-.0aa4	a9 c8		         lda #<$0400+(40*5)
-.0aa6	8d ad 02	         sta adr2
-.0aa9	a9 04		         lda #>$0400+(40*5)
-.0aab	8d ae 02	         sta adr2+1
-.0aae	a9 90		         lda #<$0400+(40*10)
-.0ab0	8d af 02	         sta adr3
-.0ab3	a9 05		         lda #>$0400+(40*10)
-.0ab5	8d b0 02	         sta adr3+1
-.0ab8	20 61 09	         jsr memmov
-.0abb	68		         pla
-.0abc	28		         plp
-.0abd			out
-.0abd	68		               pla
-.0abe	28		               plp
-.0abf	60		               rts
->0ac0	05		cxystr         .byte 5
->0ac1	03 0a		xystr          .byte 3,10
->0ac3	2a 20 56 49	str            .null "* vic-ii burn-test *"
->0ac7	43 2d 49 49 20 42 55 52 4e 2d 54 45 53 54 20 2a
->0ad7	00
->0ad8	00		count          .byte $00
+.0a56			main
+.0a56	08		               php
+.0a57	48		               pha
+.0a58	20 74 08	               jsr   scrinit        ; prepare l'ecran
+.0a5b	a9 00		loop           lda   #$00           ; chrg caractere
+.0a5d	20 d2 ff	               jsr   putch          ; l'affiche
+.0a60	20 04 0a	               jsr   push
+.0a63	20 9a 09	               jsr   pushall
+.0a66	ee 5c 0a	               inc   loop+1
+.0a69	ee bd 0a	               inc   cxystr
+.0a6c	ad bd 0a	               lda   cxystr
+.0a6f	29 0f		               and   #$0f
+.0a71	8d bd 0a	               sta   cxystr
+.0a74	ee bf 0a	               inc   cxystr+2
+.0a77	ad bf 0a	               lda   cxystr+2
+.0a7a	c9 19		               cmp   #25
+.0a7c	30 05		               bmi   inscreen
+.0a7e	a9 00		               lda   #$00
+.0a80	8d bf 0a	               sta   cxystr+2
+.0a83			inscreen
+.0a83	a2 c0		         ldx #<str
+.0a85	a0 0a		         ldy #>str
+.0a87	20 a6 08	         jsr puts
+.0a8a	20 d3 09	               jsr   popall
+.0a8d	20 31 0a	               jsr   pop
+.0a90	20 ed f6	chkstp         jsr   kstop
+.0a93	f0 25		               beq   out
+.0a95	08		         php
+.0a96	48		         pha
+.0a97	a9 00		         lda #<$0400
+.0a99	8d ab 02	         sta adr1
+.0a9c	a9 04		         lda #>$0400
+.0a9e	8d ac 02	         sta adr1+1
+.0aa1	a9 b8		         lda #<$0400+(40*11)
+.0aa3	8d ad 02	         sta adr2
+.0aa6	a9 05		         lda #>$0400+(40*11)
+.0aa8	8d ae 02	         sta adr2+1
+.0aab	a9 e0		         lda #<$0400+(40*12)
+.0aad	8d af 02	         sta adr3
+.0ab0	a9 05		         lda #>$0400+(40*12)
+.0ab2	8d b0 02	         sta adr3+1
+.0ab5	20 5e 09	         jsr memmov
+.0ab8	68		         pla
+.0ab9	28		         plp
+.0aba			out
+.0aba	68		               pla
+.0abb	28		               plp
+.0abc	60		               rts
+>0abd	05		cxystr         .byte 5
+>0abe	03 0a		xystr          .byte 3,10
+>0ac0	2a 20 56 49	str            .null "* vic-ii burn-test *"
+>0ac4	43 2d 49 49 20 42 55 52 4e 2d 54 45 53 54 20 2a
+>0ad4	00
+>0ad5	00		count          .byte $00
 
 ;******  End of listing
