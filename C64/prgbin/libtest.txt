@@ -1,0 +1,795 @@
+
+; 64tass Turbo Assembler Macro V1.59.3120 listing file
+; 64tass -C -m -a -I /Users/Locals/CBM/00-usbkey32go/dir-00-64tass-src/C64/lib/libstd -i -L libtest.txt -o libtest.prg libtest.asm
+; Sat Dec 19 23:12:55 2026
+
+;Offset	;Hex		;Source
+
+;******  Processing input file: libtest.asm
+
+
+;******  Processing file: c-kernal.asm
+
+=$00			u6510ddr = $00     ;reg. direction cpu
+=$01			u6510map = $01     ;reg, carthog. mem.
+=$02			libre02  = $02     ;non utilise
+=$03			fpptr1   = $03     ;fpvarptr1, 2 octets
+=$05			fpptr2   = $05     ;fpvarptr2, 2 octets
+=$0a			verchk   = $0a     ;0=charger, 1=verif.
+=$61			fac1     = $61     ;fac1 6 octets.
+=$73			chrget   = $73
+=$79			chrgot   = $79
+=$b7			curfnlen = $b7     ;long. nom. fich.
+=$b9			curfnsec = $b9     ;adresse sec.
+=$ba			curdevno = $ba     ;no. periph. actuel
+=$bb			curfptr  = $bb     ;ptr fichier actuel
+=$c1			stal     = $c1     ;adr. debut chrg/sav
+=$c6			ndx      = $c6     ;nbr. car. tampon kb
+=$fb			zpage1   = $fb     ;ptr1 zpage (word)
+=$fd			zpage2   = $fd     ;ptr2 zpage (word)
+=$fb			zp1      = zpage1
+=$fd			zp2      = zpage2
+=$0277			kbbuff   = $0277   ;tampon clavier 16B.
+=$0286			carcol   = $0286   ;couleur $ffd2
+=$0287			curscol  = $0287   ;coul. car. curseur
+=$0288			scrpage  = $0288   ;scrtop = ? * 256
+=$0289			xmax     = $0289   ;max kbbuff size
+=$028a			rptflg   = $028a   ;cles repetee
+=$028d			shflag   = $028d   ;ctrl-logo-shift flag
+=$0291			mode     = $0291   ;maj/grf-maj/min flag
+=$02a7			libre2a7 = $02a7   ;89 octets libres
+=$02a6			palntsc  = $02a6   ;0=ntsc, 1=pal
+=$0344			libre344 = $0344   ;8 octets libres
+=$033c			tapebuff = $033c   ;Tampon 193 octets
+=$03fc			libre3fc = $03fc   ;4 octets libres
+=$0400			scrram0  = $0400   ;memoire ram initiale
+=$0500			scrram1  = $0500   ;1024 a 2047
+=$0600			scrram2  = $0600
+=$0700			scrram3  = $0700
+=$0801			basicsta = $0801   ;debut pgm bas util.
+=$a000			basicrom = $a000   ;rom routines basic
+=$d000			chargen  = $d000   ;rom matrice car.
+=$d400			sid      = $d400   ;base du sid
+=$d800			colram0  = $d800   ;memoire couleur
+=$d900			colram1  = $d900   ;55296 a 56319
+=$da00			colram2  = $da00
+=$db00			colram3  = $db00
+=$dc00			cia1     = $dc00   ;cia1 base
+=$dc00			cia1pra  = cia1    ;pa
+=56321			cia1prb  = cia1+1  ;pb
+=56322			cia1ddra = cia1+2  ;pa reg. direction
+=56323			cia1ddrb = cia1+3  ;pb reg. direction
+=56324			cia1talo = cia1+4  ;lsb minuteur a
+=56325			cia1tahi = cia1+5  ;msb minuteur a
+=56326			cia1tblo = cia1+6  ;lsb minuteur b
+=56327			cia1tbhi = cia1+7  ;msb minuteur b
+=56328			cia1todt = cia1+8  ;tod-millisecondes
+=56329			cia1tods = cia1+9  ;tod-seconde
+=56330			cia1todm = cia1+10 ;tod-minute
+=56331			cia1todh = cia1+11 ;tod-heure
+=56332			cia1sdr  = cia1+12 ;reg. donnee serie
+=56333			cia1icr  = cia1+13 ;reg. ctrl. interupt
+=56334			cia1cra  = cia1+14 ;reg. controle porta
+=56335			cia1crb  = cia1+15 ;reg. controle portb
+=$dd00			cia2     = $dd00   ;cia2 base
+=$dd00			cia2pra  = cia2    ;pa
+=56577			cia2prb  = cia2+1  ;pb
+=56578			cia2ddra = cia2+2  ;pa reg. direction
+=56579			cia2ddrb = cia2+3  ;pb reg. direction
+=56580			cia2talo = cia2+4  ;lsb minuteur a
+=56581			cia2tahi = cia2+5  ;msb minuteur a
+=56582			cia2tblo = cia2+6  ;lsb minuteur b
+=56583			cia2tbhi = cia2+7  ;msb minuteur b
+=56584			cia2todt = cia2+8  ;tod-millisecondes
+=56585			cia2tods = cia2+9  ;tod-seconde
+=56586			cia2todm = cia2+10 ;tod-minute
+=56587			cia2todh = cia2+11 ;tod-heure
+=56588			cia2sdr  = cia2+12 ;reg. donnee serie
+=56589			cia2icr  = cia2+13 ;reg. ctrl. interupt
+=56590			cia2cra  = cia2+14 ;reg. controle porta
+=56591			cia2crb  = cia2+15 ;reg. controle portb
+=$90			sblack   = $90
+=$90			snoir    = sblack
+=$05			swhite   = $05
+=$05			sblanc   = swhite
+=$1c			sred     = $1c
+=$1c			srouge   = sred
+=$9f			scyan    = $9f
+=$9f			socean   = scyan
+=$9c			smagenta = $9c
+=$9c			smauve   = smagenta
+=$1e			sgreen   = $1e
+=$1e			svert    = sgreen
+=$1f			sblue    = $1f
+=$1f			sbleu    = sblue
+=$9e			syellow  = $9e
+=$9e			sjaune   = syellow
+=$81			sorange  = $81
+=$95			sbrown   = $95
+=$95			sbrun    = sbrown
+=$96			spink    = $96
+=$96			srose    = spink
+=$97			sdkgray  = $97
+=$97			sgrisf   = sdkgray
+=$98			smdgray  = $98
+=$98			sgrism   = smdgray
+=$99			sltgreen = $99
+=$99			svertp   = sltgreen
+=$9a			sltblue  = $9a
+=$9a			sbleup   = sltblue
+=$9b			sltgray  = $9b
+=$9b			sgrisp   = sltgray
+=$00			eblack   = $00
+=$00			enoir    = eblack
+=$01			ewhite   = $01
+=$01			eblanc   = ewhite
+=$02			ered     = $02
+=$02			erouge   = ered
+=$03			ecyan    = $03
+=$03			eocean   = ecyan
+=$04			emagenta = $04
+=$04			emauve   = emagenta
+=$05			egreen   = $05
+=$05			evert    = egreen
+=$06			ebleu    = $06
+=$06			eblue    = ebleu
+=$07			eyellow  = $07
+=$07			ejaune   = eyellow
+=$08			eorange  = $08
+=$09			ebrown   = $09
+=$09			ebrun    = ebrown
+=$0a			epink    = $0a
+=$0a			erose    = epink
+=$0b			edgray   = $0b
+=$0b			egrisf   = edgray
+=$0c			emgray   = $0c
+=$0c			egrism   = emgray
+=$0d			elgreen  = $0d
+=$0d			evertp   = elgreen
+=$0e			elblue   = $0e
+=$0e			ebleup   = elblue
+=$0f			elgray   = $0f
+=$0f			egrisp   = elgray
+=$12			ssrevvid = $12     ;vers inverse video
+=$92			snormvid = $92     ;vers normal video
+=$08			sblockcs = $08     ;bloque [shift]+[cbm]
+=$09			sunblkcs = $09     ;permet [shift]+[cbm]
+=$0e			smajmin  = $0e     ;choisi jeu maj/min
+=$8e			stxtgrph = $8e     ;choisi jeu maj/graph
+=$11			scursup  = $11     ;descend 1 ligne
+=$91			scursdn  = $91     ;monte 1 ligne
+=$1d			scursri  = $1d     ;1 position a droite
+=$9d			scurslf  = $9d     ;1 position a gauche
+=$13			shome    = $13     ;curseur home
+=$93			sclear   = $93     ;efface l'ecran
+=$14			sdelete  = $14     ;efface car au curs
+=$94			sinsert  = $94     ;insere car au curs
+=$0d			sreturn  = $0d     ;enter
+=$8d			sshretn  = $8d     ;crlf
+=$85			sf1      = $85
+=$86			sf2      = $86
+=$87			sf3      = $87
+=$88			sf4      = $88
+=$89			sf5      = $89
+=$8a			sf6      = $8a
+=$8b			sf7      = $8b
+=$8c			sf8      = $8c
+=$5f			sesc     = $5f
+=$5e			sexp     = $5e
+=$03			sstop    = $03
+=$e1d4			ksetprms = $e1d4
+=$ea87			kscnkey  = $ea87
+=$ed09			ktalk    = $ed09
+=$ed0c			klisten  = $ed0c
+=$edb9			klisten2 = $edb9
+=$edc7			ktksa    = $edc7
+=$eddd			kciout   = $eddd
+=$edef			kuntlk   = $edef
+=$edfe			kunlsn   = $edfe
+=$ee13			kacptr   = $ee13
+=$f13e			kgetin   = $f13e
+=$f157			kchrin   = $f157
+=$f1ca			kchrout  = $f1ca
+=$f20e			kchkin   = $f20e
+=$f250			kcchkout = $f250
+=$f291			kclose   = $f291
+=$f32f			kclall   = $f32f
+=$f333			kclrchn  = $f333
+=$f34a			kopen    = $f34a
+=$f49e			kload    = $f49e
+=$f5dd			ksave    = $f5dd
+=$f69b			kudtim   = $f69b
+=$f6dd			krdtim   = $f6dd
+=$f6e4			ksettim  = $f6e4
+=$f6ed			kstop    = $f6ed
+=$fd15			krestor  = $fd15
+=$fd1a			kvector  = $fd1a
+=$fd50			kramtas  = $fd50
+=$fda3			kioinit  = $fda3
+=$fdf9			ksetnam  = $fdf9
+=$fe00			ksetlfs  = $fe00
+=$fe07			kreadst  = $fe07
+=$fe18			ksetmsg  = $fe18
+=$fe21			ksettmo  = $fe21
+=$fe25			kmemtop  = $fe25
+=$fe34			kmembot  = $fe34
+=$ff5b			kcint    = $ff5b
+=$ff81			vcint    = $ff81  ;jmp $ff5b
+=$ff84			vioinit  = $ff84  ;jmp $fda3
+=$ff87			vramtas  = $ff87  ;jmp $fd50
+=$ff8a			vrestor  = $ff8a  ;jmp $fd15
+=$ff90			vsetmsg  = $ff90  ;jmp $fe18
+=$ff93			vsecond  = $ff93  ;jmp $edb9
+=$ff96			vtksa    = $ff96  ;jmp $edc7
+=$ff9c			vmemtop  = $ff9c  ;jmp $fe25
+=$ff9f			vscnkey  = $ff9f  ;jmp $ea87
+=$ffa2			vsettmo  = $ffa2  ;jmp $fe21
+=$ffa5			vacptr   = $ffa5  ;jmp $ee13
+=$ffa8			vciout   = $ffa8  ;jmp $eddd
+=$ffab			vuntlk   = $ffab  ;jmp $edef
+=$ffae			vunlsn   = $ffae  ;jmp $edfe
+=$ffb1			vlisten  = $ffb1  ;jmp $ed0c
+=$ffb4			vtalk    = $ffb4  ;jmp $ed09
+=$ffb7			vreadst  = $ffb7  ;jmp $fe07
+=$ffba			vsetlfs  = $ffba  ;jmp $fe00
+=$ffbd			vsetnam  = $ffbd  ;jmp $fdf9
+=$ffc0			vopen    = $ffc0  ;jmp ($031a)
+=$ffc3			vclose   = $ffc3  ;jmp ($031c)
+=$ffc6			vchkin   = $ffc6  ;jmp ($031e)
+=$ffc9			vchkout  = $ffc9  ;jmp ($0320)
+=$ffcc			vclrchn  = $ffcc  ;jmp ($0322)
+=$ffcf			vchrin   = $ffcf  ;jmp ($0324)
+=$ffd2			vchrout  = $ffd2  ;jmp ($0326)
+=$ffd5			vload    = $ffd5  ;jmp $f49e
+=$ffd8			vsave    = $ffd8  ;jmp $f5dd
+=$ffdb			vsettim  = $ffdb  ;jmp $f6e4
+=$ffde			vrdtim   = $ffde  ;jmp $f6dd
+=$ffe1			vstop    = $ffe1  ;jmp ($0328)
+=$ffe4			vgetin   = $ffe4  ;jmp ($032a)
+=$ffe7			vclall   = $ffe7  ;jmp ($032c)
+=$ffea			vudtim   = $ffea  ;jmp $f69b
+=$ffed			vscreen  = $ffed  ;jmp $e505
+=$fff0			vplot    = $fff0  ;jmp $e50a
+=$fff3			viobase  = $fff3  ;jmp $e500
+=$fffa			vnmi     = $fffa  ;$fe43
+=$fffc			vreset   = $fffc  ;$fce2
+=$fffe			irqbrk   = $fffe  ;$ff48
+=$ffd2			putch    = vchrout
+=$00			eot      = $00
+
+;******  Return to file: libtest.asm
+
+
+;******  Processing file: c-vicii.asm
+
+=$d000			vic      = $d000   ; adresse de base
+=53248			vsprt0x  = vic+$00;sprite 0 x
+=53249			vsprt0y  = vic+$01;sprite 0 y
+=53250			vsprt1x  = vic+$02;sprite 1 x
+=53251			vsprt1y  = vic+$03;sprite 1 y
+=53252			vsprt2x  = vic+$04;sprite 2 x
+=53253			vsprt2y  = vic+$05;sprite 2 y
+=53254			vsprt3x  = vic+$06;sprite 3 x
+=53255			vsprt3y  = vic+$07;sprite 3 y
+=53256			vsprt4x  = vic+$08;sprite 4 x
+=53257			vsprt4y  = vic+$09;sprite 4 y
+=53258			vsprt5x  = vic+$0a;sprite 5 x
+=53259			vsprt5y  = vic+$0b;sprite 5 y
+=53260			vsprt6x  = vic+$0c;sprite 6 x
+=53261			vsprt6y  = vic+$0d;sprite 6 y
+=53262			vsprt7x  = vic+$0e;sprite 7 x
+=53263			vsprt7y  = vic+$0f;sprite 7 y
+=53264			vsprtb8  = vic+$10;bit 8 des pos x
+=53265			vmscfnc  = vic+$11
+=53266			vraster  = vic+$12
+=53267			vlpenhp  = vic+$13
+=53268			vlpenvp  = vic+$14
+=53269			vsprtct  = vic+$15
+=53270			vctrlfn  = vic+$16
+=53271			vsprtvx  = vic+$17
+=53272			vmemptr  = vic+$18
+=53273			virqreg  = vic+$19
+=53274			virqens  = vic+$1a
+=53275			vbkprio  = vic+$1b
+=53276			vspmcol  = vic+$1c
+=53277			vsprthx  = vic+$1d
+=53278			vspcoli  = vic+$1e
+=53279			vsbkcol  = vic+$1f
+=53280			vborder  = vic+$20
+=53281			vbakgnd  = vic+$21
+=53281			vbkcol0  = vic+$21
+=53282			vbkcol1  = vic+$22
+=53283			vbkcol2  = vic+$23
+=53284			vbkcol3  = vic+$24
+=53285			vsmcol0  = vic+$25
+=53286			vsmcol1  = vic+$26
+=53287			vsp0col  = vic+$27
+=53288			vsp1col  = vic+$28
+=53289			vsp2col  = vic+$29
+=53290			vsp3col  = vic+$2a
+=53291			vsp4col  = vic+$2b
+=53292			vsp5col  = vic+$2c
+=53293			vsp6col  = vic+$2d
+=53294			vsp7col  = vic+$2e
+
+;******  Return to file: libtest.asm
+
+
+;******  Processing file: c-utils.asm
+
+=$02a7			pc       = $02a7  ;.word
+=$02a9			ra       = $02a9  ;.byte
+=$02aa			sr       = $02aa  ;.byte
+=$02ab			adr1     = $02ab  ;.word
+=$02ad			adr2     = $02ad  ;.word
+=$02af			adr3     = $02af  ;.word
+=$02b1			adr4     = $02b1  ;.word
+=$02ff			last     = $02ff  ;.byte
+
+;******  Return to file: libtest.asm
+
+
+;******  Processing file: m-utils.asm
+
+
+;******  Return to file: libtest.asm
+
+
+;******  Processing file: l-bashead.asm
+
+>0801	0c 08		bcmd0    .word bcmd1  ; cmd suivante
+>0803	01 00		         .word $01    ; no. de ligne
+>0805	9e		         .byte $9e    ; Token de sys
+>0806	20 32 30 36	         .text " 2062"; adresse $080e
+>080a	32
+>080b	00		         .byte eot    ; fin du texte
+>080c	00 00		bcmd1    .word eot    ; fin prog basic
+.080e	4c 59 0a	         jmp main
+
+;******  Return to file: libtest.asm
+
+
+;******  Processing file: l-utils.asm
+
+.0811			nib2hex
+.0811	08		         php      ;+$90 %10010011 $93 0
+.0812	29 0f		         and #$0f ;+$40 %00110011 $33 0
+.0814	f8		         sed      ;mode decimal
+.0815	18		         clc      ; $0a %00001010 $0a 0
+.0816	69 90		         adc #$90 ;+$90 %00000000 $90 1
+.0818	69 40		         adc #$40 ;+$40 %01000001 $41 0
+.081a	d8		         cld      ;mode binaire
+.081b	28		         plp
+.081c	60		         rts
+.081d			lsra4bits
+.081d	08		         php
+.081e	4a		         lsr a
+.081f	4a		         lsr a
+.0820	4a		         lsr a
+.0821	4a		         lsr a
+.0822	28		         plp
+.0823	60		         rts
+.0824			atohex
+.0824	08		         php
+.0825	48		         pha
+.0826	48		         pha
+.0827	20 1d 08	         jsr lsra4bits
+.082a	20 11 08	         jsr nib2hex
+.082d	8d 3e 08	         sta a2hexcod+1
+.0830	68		         pla
+.0831	20 11 08	         jsr nib2hex
+.0834	8d 3f 08	         sta a2hexcod+2
+.0837	68		         pla
+.0838	28		         plp
+.0839	60		         rts
+>083a	02		a2hexcol .byte 2    ; pour aputscxy
+.083b			a2hexpos
+>083b	00		a2hexpx  .byte 0    ; pour aputsxy
+>083c	18		a2hexpy  .byte 24
+>083d	24		a2hexcod .byte "$"  ; pour aputs
+>083e	00 00		         .word $00
+>0840	00		         .byte 0    ; 0 ended string
+.0841			putrahex
+.0841	20 07 0a	         jsr   push
+.0844	20 24 08	         jsr   atohex
+.0847	a2 3d		         ldx #<a2hexcod
+.0849	a0 08		         ldy #>a2hexcod
+.084b	20 a9 08	         jsr puts
+.084e	20 34 0a	         jsr   pop
+.0851	60		         rts
+.0852			putrahexxy
+.0852	20 07 0a	         jsr   push
+.0855	20 24 08	         jsr atohex
+.0858	a2 3b		         ldx #<a2hexpos
+.085a	a0 08		         ldy #>a2hexpos
+.085c	20 bf 08	         jsr putsxy
+.085f	20 34 0a	         jsr   pop
+.0862	60		         rts
+.0863			putrahexcxy
+.0863	20 07 0a	         jsr   push
+.0866	20 24 08	         jsr   atohex
+.0869	a2 3a		         ldx #<a2hexcol
+.086b	a0 08		         ldy #>a2hexcol
+.086d	20 d9 08	         jsr putscxy
+.0870	20 34 0a	         jsr   pop
+.0873	60		         rts
+
+;******  Return to file: libtest.asm
+
+
+;******  Processing file: l-stdio.asm
+
+.0874			scrinit
+.0874	08		         php         ; sauve status
+.0875	48		         pha         ; ... et acc.
+.0876	a9 06		         lda #$06    ; bleu pour les
+.0878	8d 86 02	         sta carcol  ; ... caracteres.
+.087b	a9 03		         lda #$03    ; cyan pour la
+.087d	8d 20 d0	         sta vborder ; ... bordure.
+.0880	a9 01		         lda #$01    ; blanc pour le
+.0882	8d 21 d0	         sta vbakgnd ; ... fond.
+.0885	a9 0e		         lda #smajmin; jeu car. min/maj
+.0887	20 d2 ff	         jsr putch   ; le selectionne.
+.088a	20 90 08	         jsr cls     ; efface l'ecran.
+.088d	68		         pla         ; recupere acc.
+.088e	28		         plp         ; ... et status.
+.088f	60		         rts         ; bebye!
+.0890			cls
+.0890	08		         php         ; sauve status
+.0891	48		         pha         ; ... et acc.
+.0892	a9 93		         lda #sclear ; efface l'ecran.
+.0894	20 d2 ff	         jsr putch   ; l'execcute.
+.0897	68		         pla         ; recupere acc.
+.0898	28		         plp         ; ... et status.
+.0899	60		         rts         ; bebye!
+.089a			gotoxy
+.089a	08		         php         ; sauve status
+.089b	48		         pha         ; ... et acc.
+.089c	8a		         txa         ;x->a
+.089d	48		         pha         ;a-> sur stack
+.089e	98		         tya         ;y->a
+.089f	aa		         tax         ;a->x
+.08a0	68		         pla         ;stack->a
+.08a1	a8		         tay         ;a->y
+.08a2	18		         clc         ;c=0 pour set
+.08a3	20 f0 ff	         jsr vplot   ;positionne
+.08a6	68		         pla         ;recupere acc.
+.08a7	28		         plp         ;... et status.
+.08a8	60		         rts         ; bebye!
+.08a9			puts
+.08a9	08		         php        ;sauvegarde status
+.08aa	48		         pha        ;... et acc.
+.08ab	86 fb		         stx zp1    ;place l'adresse
+.08ad	84 fc		         sty zp1+1  ;... sur zp1.
+.08af	a0 00		         ldy #$00   ;index a zero.
+.08b1			szp1
+.08b1	b1 fb		next     lda (zp1),y;lit caractere.
+.08b3	f0 07		         beq out    ;$00? oui on sort.
+.08b5	20 d2 ff	         jsr putch  ;non, on l'affiche
+.08b8	c8		         iny        ;avance index.
+.08b9	4c b1 08	         jmp next   ;au prochain.
+.08bc	68		out      pla        ; recupere acc.
+.08bd	28		         plp        ; ... et status.
+.08be	60		         rts        ; bebye!
+.08bf			putsxy
+.08bf	08		         php        ;sauvegarde status
+.08c0	48		         pha        ;... et acc.
+.08c1	86 fb		         stx zp1    ;lsb adr dans zp1
+.08c3	84 fc		         sty zp1+1  ;msb adr dans zp1+1
+.08c5	a0 00		         ldy #$00   ;index a 0
+.08c7			xyszp1
+.08c7	b1 fb		         lda (zp1),y;chrg et tfr la
+.08c9	aa		         tax        ; coordonnee x
+.08ca	c8		         iny        ;inc index
+.08cb	98		         tya        ;place y sur
+.08cc	48		         pha        ; la pile
+.08cd	b1 fb		         lda (zp1),y;chrg et tfr la
+.08cf	a8		         tay        ; coordonnee y
+.08d0	20 9a 08	         jsr gotoxy ;positionne curseur
+.08d3	68		         pla        ;recupere
+.08d4	a8		         tay        ;y de la pile
+.08d5	c8		         iny        ;avancel<index
+.08d6	4c b1 08	         jmp szp1   ;saute vers puts
+.08d9			putscxy
+.08d9	08		         php        ;sauvegarde status
+.08da	48		         pha        ;... et acc.
+.08db	86 fb		         stx zp1    ;lsb adr dans zp1
+.08dd	84 fc		         sty zp1+1  ;msb adr dans zp1+1
+.08df	a0 00		         ldy #$00   ;index a 0
+.08e1	b1 fb		         lda (zp1),y;chrg la couleur
+.08e3	8d 86 02	         sta carcol ;... des caracteres.
+.08e6	c8		         iny        ;incremente l'index
+.08e7	4c c7 08	         jmp xyszp1 ;saute vers putsxy
+.08ea			cursor
+.08ea	08		         php        ;sauvegarde status
+.08eb	48		         pha        ;... et acc.
+.08ec	90 12		         bcc repla  ;c=1 alors replacrs
+.08ee	20 f0 ff	sauve    jsr vplot  ;c=0 get crs pos
+.08f1	8c fd 03	         sty cx     ;sauve pos x
+.08f4	8e fe 03	         stx cy     ;sauve pos y
+.08f7	ad 86 02	         lda carcol ;lit la couleur
+.08fa	8d fc 03	         sta bcol   ;sauve la couleur
+.08fd	4c 0f 09	         jmp out    ;on sort
+.0900	ae fe 03	repla    ldx cy     ;chrg x dans y.
+.0903	ac fd 03	         ldy cx     ;chrg y dans x
+.0906	20 f0 ff	         jsr vplot  ;positionne curs
+.0909	ad fc 03	         lda bcol   ;chrg la couleur
+.090c	8d 86 02	         sta carcol ;ecrit la couleur
+.090f	68		out      pla        ; recupere acc.
+.0910	28		         plp        ; ... et status.
+.0911	60		         rts        ; bebye!
+=$03fc			bcol     = libre3fc ;$03fc
+=1021			cx       = bcol+1   ;$03fd
+=1022			cy       = bcol+2   ;$03fe
+.0912			cursave
+.0912	08		         php        ;sauvegarde status
+.0913	48		         pha        ;... et acc.
+.0914	38		         sec        ;c=1 pour sauvegarde
+.0915			curs
+.0915	20 ea 08	         jsr cursor
+.0918	68		         pla         ; recupere acc.
+.0919	28		         plp         ; ... et status.
+.091a	60		         rts         ; bebye!
+.091b			curput
+.091b	08		         php        ;sauvegarde status
+.091c	48		         pha        ;... et acc.
+.091d	18		         clc        ;c=0 pour recuperer
+.091e	4c 15 09	         jmp curs   ;saute au point d
+.0921			inczp1
+.0921	08		         php        ;sauvegarde status
+.0922	48		         pha        ;... et acc.
+.0923	18		         clc        ;c=0 pour adc
+.0924	a5 fb		         lda zp1    ;chrg le lsb
+.0926	69 01		         adc #$01   ;y ajoute 1
+.0928	85 fb		         sta zp1    ;sauve le lsb
+.092a	90 02		         bcc norep  ;c=0 pas de report
+.092c	e6 fc		         inc zp1+1  ;fait report au msb
+.092e	68		norep    pla        ;recupere acc.
+.092f	28		         plp        ;... et status.
+.0930	60		         rts        ;bebye!
+.0931			deczp1
+.0931	08		         php        ;sauvegarde status
+.0932	48		         pha        ;... et acc.
+.0933	a5 fb		         lda zp1    ;chrg le lsb.
+.0935	38		         sec        ;c=1 pour sbc
+.0936	e9 01		         sbc #$01   ;soustrait 1
+.0938	85 fb		         sta zp1    ;sauve le lsb
+.093a	b0 02		         bcs nobor  ;c=1 pas d'emprunt
+.093c	c6 fc		         dec zp1+1  ;reporte l'emprunt
+.093e	68		nobor    pla        ;recupere acc.
+.093f	28		         plp        ;... et status.
+.0940	60		         rts        ;bebye!
+.0941			inczp2
+.0941	08		         php        ;sauvegarde status
+.0942	48		         pha        ;... et acc.
+.0943	18		         clc        ;c=0 pour adc
+.0944	a5 fd		         lda zp2    ;chrg le lab
+.0946	69 01		         adc #$01   ;y ajoute 1
+.0948	85 fd		         sta zp2    ;sauve le lsb
+.094a	90 02		         bcc norep  ;c=0 pas de report
+.094c	e6 fe		         inc zp2+1  ;fait report au msb
+.094e	68		norep    pla        ;recupere acc.
+.094f	28		         plp        ;... et status.
+.0950	60		         rts        ;bebye!
+.0951			deczp2
+.0951	08		         php        ;sauvegarde status
+.0952	48		         pha        ;... et acc.
+.0953	a5 fd		         lda zp2    ;chrg le lsb
+.0955	38		         sec        ;c=1 pour sbc
+.0956	e9 01		         sbc #$01   ;soustrait 1
+.0958	85 fd		         sta zp2    ;sauve le lsb
+.095a	b0 02		         bcs nobor  ;c=1 pas d'emprunt
+.095c	c6 fe		         dec zp2+1  ;reporte l'emprunt
+.095e	68		nobor    pla        ;recupere acc.
+.095f	28		         plp        ;... et status.
+.0960	60		         rts        ;bebye!
+
+;******  Return to file: libtest.asm
+
+
+;******  Processing file: l-stdlib.asm
+
+.0961			memmov
+.0961	20 9d 09	         jsr   pushall
+.0964	ad ab 02	         lda   adr1
+.0967	85 fb		         sta   zp1
+.0969	ad ac 02	         lda   adr1+1
+.096c	85 fc		         sta   zp1+1
+.096e	ad af 02	         lda   adr3
+.0971	85 fd		         sta   zp2
+.0973	ad b0 02	         lda   adr3+1
+.0976	85 fe		         sta   zp2+1
+.0978	a0 00		         ldy   #$00
+.097a	20 90 09	next     jsr   iszp1adr2
+.097d	f0 0d		         beq   out
+.097f	b1 fb		         lda   (zp1),y
+.0981	91 fd		         sta   (zp2),y
+.0983	20 21 09	         jsr   inczp1
+.0986	20 41 09	         jsr   inczp2
+.0989	4c 7a 09	         jmp   next
+.098c	20 d6 09	out      jsr   popall
+.098f	60		         rts
+.0990			iszp1adr2
+.0990	a5 fb		         lda   $fb
+.0992	cd ad 02	         cmp   adr2
+.0995	d0 05		         bne   out
+.0997	a5 fc		         lda   $fc
+.0999	cd ae 02	         cmp   adr2+1
+.099c	60		out      rts
+
+;******  Return to file: libtest.asm
+
+
+;******  Processing file: l-stack.asm
+
+.099d			pushall
+.099d	08		         php      ;place sr sur la pile
+.099e	8d a9 02	         sta ra   ;sauve acc.
+.09a1	68		         pla      ;prend sr de la pile
+.09a2	8d aa 02	         sta sr   ;sauve reg status
+.09a5	68		         pla     ;s>pch
+.09a6	8d a7 02	         sta pc   ;sauve pcl
+.09a9	68		         pla      ;s>
+.09aa	8d a8 02	         sta pc+1 ;sauve pch
+.09ad	a5 fb		         lda $fb  ;chrg lsb de ptr zp1
+.09af	48		         pha      ;le place sur la pile
+.09b0	a5 fc		         lda $fc  ;chrg msb ptr zp1
+.09b2	48		         pha      ;le place sur la pile
+.09b3	a5 fd		         lda $fd  ;chrg lsb ptr zp2
+.09b5	48		         pha      ;le place sur la pile
+.09b6	a5 fe		         lda $fe  ;chrg msb ptr zp2
+.09b8	48		         pha      ;le place sur la pile
+.09b9	ad aa 02	         lda sr   ;chrg sr et le
+.09bc	48		         pha      ;le place sur la pile
+.09bd	ad a9 02	         lda ra   ;chrg acc. et le
+.09c0	48		         pha      ;le place sur la pile
+.09c1	8a		         txa      ;tfr x dans a et le
+.09c2	48		         pha      ;le place sur la pile
+.09c3	98		         tya      ;tfr y dans a et le
+.09c4	48		         pha      ; place sur la pile.
+.09c5	ad a8 02	         lda pc+1 ;chrg pch et le
+.09c8	48		         pha      ;le place sur la pile
+.09c9	ad a7 02	         lda pc   ;chrg pcl et le
+.09cc	48		         pha      ;le place sur la pile
+.09cd	ad aa 02	         lda sr   ;recup. reg. status
+.09d0	48		         pha      ;le place sur la pile
+.09d1	ad a9 02	         lda ra   ;recup. acc.
+.09d4	28		         plp      ;recup. sr de la pile
+.09d5	60		         rts      ;retour.
+.09d6			popall
+.09d6	68		         pla      ;recup pcl de la pile
+.09d7	8d a7 02	         sta pc   ;sauve pcl
+.09da	68		         pla      ;recup pch de la pile
+.09db	8d a8 02	         sta pc+1 ;sauve pch
+.09de	68		         pla      ;recup. y de la pile
+.09df	a8		         tay      ; et le transfert
+.09e0	68		         pla      ;recup. x de la pile
+.09e1	aa		         tax      ; et le transfert
+.09e2	68		         pla      ;recup. a de la pile
+.09e3	8d a9 02	         sta ra   ; et le sauvegarde
+.09e6	68		         pla      ;recup sr de la pile
+.09e7	8d aa 02	         sta sr   ; et le sauvegarde
+.09ea	68		         pla      ;recup. msb de zpage2
+.09eb	85 fe		         sta $fe  ; et le replace.
+.09ed	68		         pla      ;recup. lsb de zpage2
+.09ee	85 fd		         sta $fd  ; et le replace.
+.09f0	68		         pla      ;recup. msb de zpage1
+.09f1	85 fc		         sta $fc  ; et le replace.
+.09f3	68		         pla      ;recup. lsb de zpage1
+.09f4	85 fb		         sta $fb  ; et le replace.
+.09f6	ad a8 02	         lda pc+1 ;recup le msb de pc
+.09f9	48		         pha      ; replace sur la pile
+.09fa	ad a7 02	         lda pc   ;recup le lsb de pc
+.09fd	48		         pha      ; replace sur la pile
+.09fe	ad aa 02	         lda sr   ;recup. reg. status
+.0a01	48		         pha      ; replace sur la pile
+.0a02	ad a9 02	         lda ra   ;recup reg. acc.
+.0a05	28		         plp      ;recup. reg status
+.0a06	60		         rts
+.0a07			push
+.0a07	08		         php      ;place sr sur la pile
+.0a08	8d a9 02	         sta ra   ;sauve acc.
+.0a0b	68		         pla      ;prend sr de la pile
+.0a0c	8d aa 02	         sta sr   ;sauve reg status
+.0a0f	68		         pla     ;s>pch
+.0a10	8d a7 02	         sta pc   ;sauve pcl
+.0a13	68		         pla      ;s>
+.0a14	8d a8 02	         sta pc+1 ;sauve pch
+.0a17	ad aa 02	         lda sr   ;chrg sr et le
+.0a1a	48		         pha      ;le place sur la pile
+.0a1b	ad a9 02	         lda ra   ;chrg acc. et le
+.0a1e	48		         pha      ;le place sur la pile
+.0a1f	8a		         txa      ;tfr x dans a et le
+.0a20	48		         pha      ;le place sur la pile
+.0a21	98		         tya      ;tfr y dans a et le
+.0a22	48		         pha      ; place sur la pile.
+.0a23	ad a8 02	         lda pc+1 ;chrg pch et le
+.0a26	48		         pha      ;le place sur la pile
+.0a27	ad a7 02	         lda pc   ;chrg pcl et le
+.0a2a	48		         pha      ;le place sur la pile
+.0a2b	ad aa 02	         lda sr   ;recup. reg. status
+.0a2e	48		         pha      ;le place sur la pile
+.0a2f	ad a9 02	         lda ra   ;recup. acc.
+.0a32	28		         plp      ;recup. sr de la pile
+.0a33	60		         rts      ;retour.
+.0a34			pop
+.0a34	68		         pla      ;recup pcl de la pile
+.0a35	8d a7 02	         sta pc   ;sauve pcl
+.0a38	68		         pla      ;recup pch de la pile
+.0a39	8d a8 02	         sta pc+1 ;sauve pch
+.0a3c	68		         pla      ;recup. y de la pile
+.0a3d	a8		         tay      ; et le transfert
+.0a3e	68		         pla      ;recup. x de la pile
+.0a3f	aa		         tax      ; et le transfert
+.0a40	68		         pla      ;recup. a de la pile
+.0a41	8d a9 02	         sta ra   ; et le sauvegarde
+.0a44	68		         pla      ;recup sr de la pile
+.0a45	8d aa 02	         sta sr   ; et le sauvegarde
+.0a48	ad a8 02	         lda pc+1 ;recup le msb de pc
+.0a4b	48		         pha      ; replace sur la pile
+.0a4c	ad a7 02	         lda pc   ;recup le lsb de pc
+.0a4f	48		         pha      ; replace sur la pile
+.0a50	ad aa 02	         lda sr   ;recup. reg. status
+.0a53	48		         pha      ; replace sur la pile
+.0a54	ad a9 02	         lda ra   ;recup reg. acc.
+.0a57	28		         plp      ;recup. reg status
+.0a58	60		         rts
+
+;******  Return to file: libtest.asm
+
+.0a59			main
+.0a59	08		               php
+.0a5a	48		               pha
+.0a5b	20 74 08	               jsr   scrinit        ; prepare l'ecran
+.0a5e	a9 00		loop           lda   #$00           ; chrg caractere
+.0a60	20 d2 ff	               jsr   putch          ; l'affiche
+.0a63	20 07 0a	               jsr   push
+.0a66	20 9d 09	               jsr   pushall
+.0a69	ee 5f 0a	               inc   loop+1
+.0a6c	ee c0 0a	               inc   cxystr
+.0a6f	ad c0 0a	               lda   cxystr
+.0a72	29 0f		               and   #$0f
+.0a74	8d c0 0a	               sta   cxystr
+.0a77	ee c2 0a	               inc   cxystr+2
+.0a7a	ad c2 0a	               lda   cxystr+2
+.0a7d	c9 19		               cmp   #25
+.0a7f	30 05		               bmi   inscreen
+.0a81	a9 00		               lda   #$00
+.0a83	8d c2 0a	               sta   cxystr+2
+.0a86			inscreen
+.0a86	a2 c3		         ldx #<str
+.0a88	a0 0a		         ldy #>str
+.0a8a	20 a9 08	         jsr puts
+.0a8d	20 d6 09	               jsr   popall
+.0a90	20 34 0a	               jsr   pop
+.0a93	20 ed f6	chkstp         jsr   kstop
+.0a96	f0 25		               beq   out
+.0a98	08		         php
+.0a99	48		         pha
+.0a9a	a9 00		         lda #<$0400
+.0a9c	8d ab 02	         sta adr1
+.0a9f	a9 04		         lda #>$0400
+.0aa1	8d ac 02	         sta adr1+1
+.0aa4	a9 c8		         lda #<$0400+(40*5)
+.0aa6	8d ad 02	         sta adr2
+.0aa9	a9 04		         lda #>$0400+(40*5)
+.0aab	8d ae 02	         sta adr2+1
+.0aae	a9 90		         lda #<$0400+(40*10)
+.0ab0	8d af 02	         sta adr3
+.0ab3	a9 05		         lda #>$0400+(40*10)
+.0ab5	8d b0 02	         sta adr3+1
+.0ab8	20 61 09	         jsr memmov
+.0abb	68		         pla
+.0abc	28		         plp
+.0abd			out
+.0abd	68		               pla
+.0abe	28		               plp
+.0abf	60		               rts
+>0ac0	05		cxystr         .byte 5
+>0ac1	03 0a		xystr          .byte 3,10
+>0ac3	2a 20 56 49	str            .null "* vic-ii burn-test *"
+>0ac7	43 2d 49 49 20 42 55 52 4e 2d 54 45 53 54 20 2a
+>0ad7	00
+>0ad8	00		count          .byte $00
+
+;******  End of listing
