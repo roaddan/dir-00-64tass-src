@@ -11,6 +11,13 @@ do
      cp -f ${C64LIBDIR}/Makefile ${I}
      cp -f ${C64LIBDIR}/Makefile.linux ${I}
      cp -f ${C64LIBDIR}/Makefile.macos ${I}
+     for S in template.asm local-code.asm local-constantes.asm local-english.asm local-francais.asm local-macros.asm local-variables.asm
+     do
+        if ! [ -f ${I}/${S} ]; then
+            echo "File does not exist."
+            cp -f ${C64SRCDIR}/00-template/${S} ${I}
+        fi
+     done
 done
 
 

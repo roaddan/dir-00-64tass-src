@@ -19,11 +19,11 @@
 ;------------------------------------------------------------------------------
 ; Les lignes suivantes constitues le démarrage de mes programmes assembleur 
 ; créé pour le Commodore 64.
-               *= $0800             ;  Le départ de Basic est à $801 (2049).
+               *= $0801             ;  Le départ de Basic est à $801 (2049).
 ;------------------------------------------------------------------------------
 ; 1 REM PROGRAMMATION ASSEMBLEUR SUR C64.
 ;------------------------------------------------------------------------------
-               .byte $00            ;  Basic commence avec un $00 à $0801.
+;               .byte $00            ;  Basic commence avec un $00 à $0801.
 bcmd1          .word bcmd2          ;  Adresse de la commande basic suivante.
                .word 1              ;  Numero de la ligne Basic.
                .byte $8F            ;  Le token de la commande REM du Basic 
@@ -61,6 +61,6 @@ bcmd4          .word $0000          ;  L'adresse de la commande Basic suivante.
 hpgmstart      jsr   main           ;  Le programme principale doit s'appeler
                                     ;  ... "main"
                jsr   clrkbbuff                         
-               jmp   k_warmstart    ; Basic soft start.
+               ;jmp   k_warmstart    ; Basic soft start.
                rts                  ;  ... doit se rerminer par un RTS.
 ;------------------------------------------------------------------------------
