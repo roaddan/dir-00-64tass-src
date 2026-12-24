@@ -1,5 +1,5 @@
 ;-----------------------------------------------------------------------------
-; Projet...: 
+; Projet...: randomtest.asm
 ; Fichier..: template.asm
 ; Auteur...: Daniel Lafrance
 ; Version..: 0.1.2
