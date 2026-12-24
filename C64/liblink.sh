@@ -2,6 +2,18 @@
 export C64SRCDIR="/Users/Locals/CBM/00-usbkey32go/dir-00-64tass-src/C64/sources"
 export C64LIBDIR="/Users/Locals/CBM/00-usbkey32go/dir-00-64tass-src/C64/lib/libstd"
 cd ${C64SRCDIR}
+
+for I in $(find -type d -iname "64tass")
+do
+     echo ${I}
+     rm ${I}/lib
+     ln -s ${C64LIBDIR} ${I}/lib
+     cp -f ${C64LIBDIR}/Makefile ${I}
+     cp -f ${C64LIBDIR}/Makefile.linux ${I}
+     cp -f ${C64LIBDIR}/Makefile.macos ${I}
+done
+
+
 for I in $(find -type l -iname "lib")
 do
      echo ${I}
@@ -9,7 +21,7 @@ do
      ln -s ${C64LIBDIR} ${I}
 done
 
-for I in $(find ${C64SRCDIR} -type f -iname "Makefile")
+for I in $(find ${C64SRCDIR} -type d -iname "Makefile")
 do
     echo ${I}
     cp -f ${C64LIBDIR}/Makefile ${I}
