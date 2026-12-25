@@ -3,7 +3,7 @@
 ; Fichier..: mathc64basic.asm
 ; Auteur...: Daniel Lafrance
 ; Version..: 0.1.2
-; Révision.: 20261224-b
+; Révision.: 20261224-a
 ;-----------------------------------------------------------------------------
 ; Historique des révisions:
 ; --------------------------

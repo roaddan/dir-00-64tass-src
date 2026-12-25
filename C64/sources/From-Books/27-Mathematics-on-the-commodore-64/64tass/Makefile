@@ -88,6 +88,8 @@ JBMON64=$(UTILSDIR)/jbmon
 #CHAREDIT=charedit-fr.prg
 J2TESTER=$(UTILSDIR)/j2tester
 KEYCODE=$(UTILSDIR)/prg/getkeycode.prg
+BASTEMPLATE=$(UTILSDIR)/prg/template.bas.P00
+BASBOOKINFO=$(UTILSDIR)/prg/bookinfo.bas
 #
 #-------------------------------------------------------------------------------
 # Quelques autres variables, simplement pour réduire la longueur des lignes de 
@@ -164,8 +166,8 @@ all: 	$(SOURCENAME).d64	# To compile the source file and crate disk.
 		sleep 2
 		/usr/bin/curl -X 'PUT' 'http://ip200/v1/drives/b:mount?image=/Usb0/d-remote/d81/datadisk.d81&type=d81&mode=readwrite' -H 'accept: application/json'
 # Démarrage du programme.
-		sleep 2
-		/usr/bin/curl -X 'PUT' 'http://ip200/v1/runners:run_prg?file=/Usb0/d-remote/prg/$(SOURCENAME).prg' -H 'accept: application/json'
+#		sleep 2
+#		/usr/bin/curl -X 'PUT' 'http://ip200/v1/runners:run_prg?file=/Usb0/d-remote/prg/$(SOURCENAME).prg' -H 'accept: application/json'
 # -----------------------------------------------------------------------------
 # Lorsqu'il est appelé avec « make ftp ».
 # ** À l'aide de commentaires, vous pouvez masquer ou activer n'importe quelle action.
@@ -194,6 +196,8 @@ clean:
 
 $(SOURCENAME).d64: $(SOURCENAME).prg
 		$(C1541) -format $(SOURCENAME),0 d64 $(SOURCENAME).d64 -attach $(SOURCENAME).d64 \
+		-write $(BASBOOKINFO) bookinfo.bas \
+		-write $(BASTEMPLATE) template.bas \
 		-write $(SOURCENAME).prg $(SOURCENAME) \
 		-write $(DBC) dbc \
 		-write $(JBMON64) jbmon64 \
@@ -201,6 +205,8 @@ $(SOURCENAME).d64: $(SOURCENAME).prg
 		cp -f  $(SOURCENAME).d64 $(BASEDIR)/$(PRGDIR)/d64
 		cp -f  $(SOURCENAME).d64 $(OUTDIR)
 		$(C1541) -format $(SOURCENAME),0 d81 $(SOURCENAME).d81 -attach $(SOURCENAME).d81 \
+		-write $(BASBOOKINFO) bookinfo.bas \
+		-write $(BASTEMPLATE) template.bas \
 		-write $(SOURCENAME).prg $(SOURCENAME) \
 		-write $(DBC) dbc \
 		-write $(JBMON64) jbmon64 \
