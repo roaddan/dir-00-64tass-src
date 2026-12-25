@@ -22,7 +22,7 @@
 # Le nom de base du fichier principal de votre projet 
 # (sans extension ; .asm est supposé).
 # Cela peut varier d'un projet à l'autre.
-SOURCENAME=template
+SOURCENAME=mathc64basic
 # Emplacement final où les fichiers assemblés doivent être copiés.
 PRGDIR=dir-00-64tass-bin
 # Le chemin d'accès complet au répertoire partagé commun du projet pour des 
@@ -80,8 +80,6 @@ CARTCONV=$(VICEBIN)/cartconv
 # lecteur 9.
 # Chemin complet vers le disque utilitaire c64 à monter sur le lecteur 9.
 TMPSEP06=-9 $(BASEDIR)/dir-disk-img/d64/turbo-macro-pro-sep06.d64
-# Chemin complet vers le disque utilitaire Vic20 à monter sur le lecteur 9.
-V20MKASM=-9 $(BASEDIR)/dir-00-64tass-src/V20/utils/V20MikroAsmbler.d64
 # Chemin vers les programmes utilitaires que vous voulez copier sur les disques
 # ... destination.
 UTILSDIR=$(BASEDIR)/dir-00-64tass-src/C64/utils
@@ -89,6 +87,7 @@ DBC=$(UTILSDIR)/dbc
 JBMON64=$(UTILSDIR)/jbmon
 #CHAREDIT=charedit-fr.prg
 J2TESTER=$(UTILSDIR)/j2tester
+KEYCODE=$(UTILSDIR)/prg/getkeycode.prg
 #
 #-------------------------------------------------------------------------------
 # Quelques autres variables, simplement pour réduire la longueur des lignes de 
@@ -151,7 +150,7 @@ FTPCRTCMD=$(FTPCMDPATH) -e "$(FTPCRTARG)" $(FTPSVRIP)
 # -----------------------------------------------------------------------------
 all: 	$(SOURCENAME).d64	# To compile the source file and crate disk.
 #                       # Pour transférer ... 
-		$(FTPPRGCMD)	# ... le fichier de programme PRG résultant.
+		$(FTPPRGCMD)	# ... le fichier de programme PRG résultant.#
 		$(FTPD64CMD)	# ... le fichier disque D64 résultant.
 		$(FTPD81CMD)	# ... le fichier disque D81 résultant.
 #		$(FTPASMCMD)	# ... le fichier source ASM.
@@ -159,12 +158,13 @@ all: 	$(SOURCENAME).d64	# To compile the source file and crate disk.
 #		$(FTPCRTCMD)	# ... le fichier de cartouche CRT résultant.
 #		$(VICE) $(AUTOSTART) $(TMPSEP06) & # pour charger vice avec arguments.
 # Chargement du disque programme
+#		sleep 3
 		/usr/bin/curl -X 'PUT' 'http://ip200/v1/drives/a:mount?image=/Usb0/d-remote/d81/$(SOURCENAME).d81&type=d81&mode=readwrite' -H 'accept: application/json'
-		sleep 3
 # Chargement du disque de données
+		sleep 2
 		/usr/bin/curl -X 'PUT' 'http://ip200/v1/drives/b:mount?image=/Usb0/d-remote/d81/datadisk.d81&type=d81&mode=readwrite' -H 'accept: application/json'
-		sleep 3
 # Démarrage du programme.
+		sleep 2
 		/usr/bin/curl -X 'PUT' 'http://ip200/v1/runners:run_prg?file=/Usb0/d-remote/prg/$(SOURCENAME).prg' -H 'accept: application/json'
 # -----------------------------------------------------------------------------
 # Lorsqu'il est appelé avec « make ftp ».
@@ -197,14 +197,14 @@ $(SOURCENAME).d64: $(SOURCENAME).prg
 		-write $(SOURCENAME).prg $(SOURCENAME) \
 		-write $(DBC) dbc \
 		-write $(JBMON64) jbmon64 \
-		-write $(J2TESTER) j2tester
+		-write $(KEYCODE) showkeys
 		cp -f  $(SOURCENAME).d64 $(BASEDIR)/$(PRGDIR)/d64
 		cp -f  $(SOURCENAME).d64 $(OUTDIR)
 		$(C1541) -format $(SOURCENAME),0 d81 $(SOURCENAME).d81 -attach $(SOURCENAME).d81 \
 		-write $(SOURCENAME).prg $(SOURCENAME) \
 		-write $(DBC) dbc \
 		-write $(JBMON64) jbmon64 \
-		-write $(J2TESTER) j2tester
+		-write $(KEYCODE) showkeys
 		cp -f  $(SOURCENAME).d81 $(BASEDIR)/$(PRGDIR)/d81
 		cp -f  $(SOURCENAME).d81 $(OUTDIR)
 

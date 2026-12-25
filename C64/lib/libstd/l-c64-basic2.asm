@@ -1,3 +1,4 @@
+
 ;------------------------------------------------------------------------------
 ; Scripteur........: Daniel Lafrance, Québec, canada.
 ; Nom du fichier...: l-c64-basic2.asm
@@ -28,6 +29,7 @@
 ;------------------------------------------------------------------------------
 ; Initialisation des paramêtres de base pour la gestion de l'écran.
 ;------------------------------------------------------------------------------
+scrinit
 scrmaninit     .block  
                jsr   push           ; Sauvegarde tous les registres
                jsr   screendis      ; Disable screen
@@ -58,53 +60,6 @@ cls            .block
                rts
                .bend
 
-;------------------------------------------------------------------------------
-; Place le caractère A à la position du curseur X fois.
-; Entrée  : Acc le caractère, X le nombre de fois. $00 = 256.
-; Sortie  : Aucune.
-;------------------------------------------------------------------------------
-putnch         .block
-               jsr   push           ; Sauvegarde tous les registres.
-again          jsr   chrout         ; On affiche A.
-               dex                  ; Un de moins à faire.
-               bne   again          ; Si pas à 0 on en affiche encore.
-out            jsr   pop            ; Récupère tous les registres.
-               rts
-               .bend
-
-;------------------------------------------------------------------------------
-; Place le caractère A à la position du
-; curseur.
-; Entrée  : Aucune.
-; Sortie  : Aucune.
-;------------------------------------------------------------------------------
-putch          .block
-               php                  ; Sauvegarde le registre de status.
-               jsr   chrout         ; Affiche le caractère de Acc.
-               plp                  ; Récupère le registre de status.
-               rts
-               .bend
-
-;------------------------------------------------------------------------------
-; Affiche la chaine0 pointée par $YYXX
-; Entrée  : $YYXX adresse de la chaîne se terminant par 0.
-; Sortie  : Aucune.
-;------------------------------------------------------------------------------
-putsyx
-puts
-               .block
-               jsr   pushall        ; Sauvegarde registres.
-               stx   zpage1         ; Place l'adresse de la chaine   
-               sty   zpage1+1       ; ... dans ZP1.
-               ldy   #0             ; Initialise l'index du mode (ZP),Y 
-next           lda   (zpage1),y     ; Lit un charactère.
-               beq   exit           ; Si $00 on sort.
-               jsr   chrout         ; Affiche le caractères.
-               jsr   inczp1         ; Inc. le pointeur ZP1 en 16 bits.
-               jmp   next           ; Saute chercher le prochain carac.
-exit           jsr   popall         ; Récupère registres.
-               rts
-               .bend
 
 ;------------------------------------------------------------------------------
 ; Positionne le curseyr à la position X et Y. 
@@ -138,6 +93,119 @@ allok          clc                  ; carry à 0 pour positionner le curseur.
                jsr   pop            ; Récupère les registres.
                rts
                .bend
+
+;------------------------------------------------------------------------------
+; Place le caractère A à la position du
+; curseur.
+; Entrée  : Aucune.
+; Sortie  : Aucune.
+;------------------------------------------------------------------------------
+putch          .block
+               php                  ; Sauvegarde le registre de status.
+               jsr   chrout         ; Affiche le caractère de Acc.
+               plp                  ; Récupère le registre de status.
+               rts
+               .bend
+
+;------------------------------------------------------------------------------
+; Place le caractère A à la position du curseur X fois.
+; Entrée  : Acc le caractère, X le nombre de fois. $00 = 256.
+; Sortie  : Aucune.
+;------------------------------------------------------------------------------
+putnch         .block
+               jsr   push           ; Sauvegarde tous les registres.
+again          jsr   chrout         ; On affiche A.
+               dex                  ; Un de moins à faire.
+               bne   again          ; Si pas à 0 on en affiche encore.
+out            jsr   pop            ; Récupère tous les registres.
+               rts
+               .bend
+
+;------------------------------------------------------------------------------
+; Affiche la chaine0 pointée par $YYXX
+; Entrée  : $YYXX adresse de la chaîne se terminant par 0.
+; Sortie  : Aucune.
+;------------------------------------------------------------------------------
+putsyx
+puts
+               .block
+               jsr   pushall        ; Sauvegarde registres.
+               lda   bascol
+               pha
+               stx   zpage1         ; Place l'adresse de la chaine   
+               sty   zpage1+1       ; ... dans ZP1.
+               ldy   #$ff             ; Initialise l'index du mode (ZP),Y 
+               .bend
+putsxy_pin     ;>>>> point d'entree de putsxy      
+               .block
+               iny
+next           lda   (zpage1),y     ; Lit un charactère.
+               beq   exit           ; Si $00 on sort.
+               jsr   chrout         ; Affiche le caractères.
+               iny                  ; Avance l'index.
+               jmp   next           ; Saute chercher le prochain carac.
+exit           pla
+               sta   bascol
+               jsr   popall         ; Récupère registres.
+               rts
+               .bend
+
+;------------------------------------------------------------------------------
+; Affiche une chaîne de caractères se terminant par 0 à une position
+; x,y du curseur. 
+; Entrée  : Adresse $YYXX de la chaine de caractères se terminant 
+;             par 0.
+;             Les deux premiers octets de la chaine forment les 
+;             positions X et Y (colonne, ligne) de la position du
+;             texte. 
+; Sortie  : Aucune.
+;------------------------------------------------------------------------------
+putsxy         .block
+               jsr   pushall        ; Sauvegarde registres, ZP1 et ZP2. 
+               lda   bascol
+               pha
+               stx   zpage1         ; On place la position de la  
+               sty   zpage1+1       ; ... chaine dans le pointeur ZP1.
+               ldy   #$00           ; On charge l'index à 0.
+               .bend
+putscxy_pin    ;>>>>> point d'entree de putscxy
+               .block
+               iny
+               tya
+               pha
+               lda   (zpage1),y     ; Charge la coordonné X   
+               tax                  ; ... dans X.
+               iny
+               lda   (zpage1),y     ; Charge la coordonnée Y   
+               tay                  ; dans Y.
+               jsr   gotoxy 
+               pla
+               tay        ; on positionne le curseur.
+               iny
+               jmp   putsxy_pin
+               .bend
+
+;------------------------------------------------------------------------------
+; Affiche une chaîne de caractères se terminant par 0 à une position
+; x,y du curseur et dans une couleur donnée  
+; Entrée  :  Adresse $YYXX de la chaine de caractères se terminant par 0.
+;              Les trois premier octets de la chaine forment la 
+;              couleur du texte et les positions X et Y 
+;              (colonne, ligne) de la position du texte. 
+; Sortie  : Aucune.
+;------------------------------------------------------------------------------
+putscxy        .block
+               jsr   pushall        ; Sauvegarde registres, ZP1 et ZP2. 
+               lda   bascol
+               pha
+               stx   zpage1         ; On place la position de la  
+               sty   zpage1+1       ; ... chaine dans le pointeur ZP1.
+               ldy   #$00           ; On charge l'index à 0.
+               lda   (zpage1),y     ; On charge le paramètre de  
+               sta   bascol         ; ... couleur et le force a Basic.
+               jmp   putscxy_pin
+               .bend
+
 ;------------------------------------------------------------------------------
 ; Positionne C=1 ou Sauvegarde C=0 le curseur et la couleur par défaut.
 ; Entrée  : Carry = 0 pour sauvegarder, carry = 1 pour récupérer.
@@ -189,75 +257,18 @@ curput         .block
                .bend
 
 ;------------------------------------------------------------------------------
-; Affiche une chaîne de caractères se terminant par 0 à une position
-; x,y du curseur. 
-; Entrée  : Adresse $YYXX de la chaine de caractères se terminant 
-;             par 0.
-;             Les deux premiers octets de la chaine forment les 
-;             positions X et Y (colonne, ligne) de la position du
-;             texte. 
-; Sortie  : Aucune.
-;------------------------------------------------------------------------------
-putsxy         .block
-               jsr   pushall        ; Sauvegarde registres, ZP1 et ZP2. 
-               stx   zpage1         ; On place la position de la  
-               sty   zpage1+1       ; ... chaine dans le pointeur ZP1.
-               ldy   #$00           ; On charge l'index à 0.
-               lda   (zpage1),y     ; Charge la coordonné X   
-               tax                  ; ... dans X.
-               jsr   inczp1         ; Inc. le pointeur ZP1 en 16 bits.
-               lda   (zpage1),y     ; Charge la coordonnée Y   
-               tay                  ; dans Y.
-               jsr   gotoxy         ; on positionne le curseur.
-               jsr   inczp1         ; Inc. le pointeur ZP1 en 16 bits.
-               ldx   zpage1         ; On charge la nouvelle adresse  
-               ldy   zpage1+1       ; ... de la chaine et on  
-               jsr   puts           ; ... l'affiche.
-               jsr   popall         ; Récupère registre, ZP1 et ZP2.
-               rts
-               .bend
-
-;------------------------------------------------------------------------------
-; Affiche une chaîne de caractères se terminant par 0 à une position
-; x,y du curseur et dans une couleur donnée  
-; Entrée  :  Adresse $YYXX de la chaine de caractères se terminant par 0.
-;              Les trois premier octets de la chaine forment la 
-;              couleur du texte et les positions X et Y 
-;              (colonne, ligne) de la position du texte. 
-; Sortie  : Aucune.
-;------------------------------------------------------------------------------
-putscxy        .block
-               jsr   pushall        ; Sauvegarde registres, ZP1 et ZP2. 
-               stx   zpage1         ; On place la position de la  
-               sty   zpage1+1       ; ... chaine dans le pointeur ZP1.
-               ldy   #$00           ; On charge l'index à 0.
-               lda   bascol         ; On sauvegarde la couleur   
-               pha                  ; ... actuelle de basic.
-               lda   (zpage1),y     ; On charge le paramètre de  
-               sta   bascol         ; ... couleur et le force a Basic.
-               jsr   inczp1         ; Inc. le pointeur ZP1 en 16 bits.
-               ldx   zpage1         ; On charge la nouvelle adresse  
-               ldy   zpage1+1       ; ... de la chaine et on  
-               jsr   putsxy         ; ... l'affiche.
-               pla                  ; On replace la couleur basic  
-               sta   bascol         ; ... que nous avions sauvegardée.
-               jsr   popall         ; Récupère registre, ZP1 et ZP2.
-               rts
-               .bend
-
-;------------------------------------------------------------------------------
 ; Affiche le contenu du registre A en hexadécimal à la position du
 ; curseur.
 ; Entrée  : A
 ; Sortie  : Valeur hexadécimale à la position du curseur.
 ;------------------------------------------------------------------------------
 putrahex       .block
-               jsr   push        ; Sauvegarde tous les registres.
+               jsr   push           ; Sauvegarde tous les registres.
                jsr   atohex         ; Conversion de a chaîne hexa.
-               ldx   #<a2hexstr      ; Charge l'adresse de la chaîne 
-               ldy   #>a2hexstr      ; ... hexa dans $YYXX. 
+               ldy   #>a2hexpfx     ; Charge l'adresse de la chaîne 
+               ldx   #<a2hexpfx     ; ... hexa dans $YYXX. 
                jsr   puts           ; Affiche la chaîne.
-               jsr   pop         ; Récupère tous les registres.
+               jsr   pop            ; Récupère tous les registres.
                rts
                .bend
 
@@ -273,8 +284,8 @@ putrahexxy     .block
                php                  ; Sauvegarde le registre de  
                pha                  ; ... status et le registre a.
                jsr   atohex         ; Convertion de a en hexadécimal.
-               ldx   #<a2hexpos     ; Charge l'adresse de la chaîne 
-               ldy   #>a2hexpos     ; ... hexa dans $YYXX. 
+               ldy   #>a2hexpos     ; Charge l'adresse de la chaîne 
+               ldx   #<a2hexpos     ; ... hexa dans $YYXX. 
                jsr   putsxy         ; Positionne et affiche la chaîne.
                pla                  ; Récupère le registre a et  
                plp                  ; ... le registre de status.
@@ -286,21 +297,17 @@ putrahexxy     .block
 ; la position déterminée par les trois premiers octets de la variable 
 ; a2hexcol.
 ; Entrée : A
-; Sortie : Valeur hexadécimale à la
-;          position (a2hexpx,a2hexpy) et
-;          dans la couleur a2hexcol.
-; **Note : a2hexcol, a2hexpx et a2hexpy
-;          doivent être modifiées avant 
-;          l'appel.
+; Sortie : Valeur hexadécimale à la position (a2hexpx,a2hexpy) et dans la 
+;          couleur a2hexcol.
+; **Note : a2hexcol, a2hexpx et a2hexpy doivent être modifiées avant l'appel.
 ;------------------------------------------------------------------------------
 putrahexcxy    .block
-               jsr   push        ; Sauvegarde tous les registres.
+               jsr   push           ; Sauvegarde tous les registres.
                jsr   atohex         ; Convertion de a en hexadécimal.
-               ldx   #<a2hexpos     ; Charge l'adresse de la chaîne 
-               ldy   #>a2hexpos     ; ... hexa dans $YYXX. 
-               jsr   putsxy         ; Colore, positionne et affiche la
-                                    ; ... chaîne.
-               jsr   pop         ; Récupère tous les registres.
+               ldy   #>a2hexcol     ; Charge l'adresse de la chaîne 
+               ldx   #<a2hexcol     ; ... hexa dans $YYXX. 
+               jsr   putscxy        ; Colore, positionne et affiche la chaîne.
+               jsr   pop            ; Récupère tous les registres.
                rts
                .bend
 
