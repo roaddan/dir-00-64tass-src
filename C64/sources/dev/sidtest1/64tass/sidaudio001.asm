@@ -1,0 +1,71 @@
+;-----------------------------------------------------------------------------
+; Programme........: Assembleur sous Basic 2.
+; IDE..............: Sublime text, Make, 64TASS + 1541 Ultimate II + C64.
+; Système..........: Commodore 64 et 64c.
+; Programmeur......: Daniel Lafrance.
+; Date de création.: décembre 28 2026.
+;-----------------------------------------------------------------------------
+
+;-----------------------------------------------------------------------------
+; inclusion de l'entête Basic f
+;-----------------------------------------------------------------------------
+            .include    "h-header-c64.asm"
+;-----------------------------------------------------------------------------
+; Le programme principal main.
+;-----------------------------------------------------------------------------
+main        .block
+            jsr pushall
+;-----------------------------------------------------------------------------
+; Met en place les couleurs de l'écran.
+;-----------------------------------------------------------------------------
+            lda #vcyan       ; Bleu ocean pour ...
+            sta vicbordcol      ; ... la bordure, ...
+            lda #vblanc      ; ... blanc pour  ...
+            sta vicbackcol        ; ... le fond et  ...
+            lda #vnoir       ; ... noir pour   ...
+            sta carcol     ; ... les caractères.
+            lda #147        ; 147 = Effacement d'éctan.
+            jsr $ffd2       ; On efface l'écran
+            ;-----------------------------------------------------------------
+            ; Affiche le bonjour
+            ;-----------------------------------------------------------------
+            #print titre
+            #print startcmd
+            ;-----------------------------------------------------------------
+            ; L'appel du programme ci-dessoous.
+            ;-----------------------------------------------------------------
+            jsr sid_tada
+            jsr ti_ronde
+            jsr sid_guitar
+            ;-----------------------------------------------------------------
+            ; Prépare le retour à basic.
+            ;-----------------------------------------------------------------
+maindone    jsr popall
+            rts
+            .bend
+;-----------------------------------------------------------------------------
+; Inclusion des constantes et des librairies.
+;-----------------------------------------------------------------------------
+            .include    "local-francais.asm"
+            .include    "v-c64-vars.asm"
+            .include    "v-cbm-vars.asm"
+
+            .include    "e-c64-basic2.asm"
+            .include    "e-c64-kernal.asm"
+            .include    "e-c64-sid.asm"
+            .include    "e-c64-sid-notes-ntsc.asm"
+            .include    "e-c64-vicii.asm"
+            .include    "m-c64-utils.asm"
+
+            .include    "l-c64-timer.asm"
+            .include    "l-c64-sid.asm"
+            .include    "l-c64-vicii.asm"
+            .include    "l-c64-basic2.asm"
+
+            .include    "l-cbm-keyb.asm"
+            .include    "l-cbm-stack.asm"
+            .include    "l-cbm-conv.asm"
+            .include    "l-cbm-mem.asm"
+;-----------------------------------------------------------------------------
+; Fin du code.
+;-----------------------------------------------------------------------------

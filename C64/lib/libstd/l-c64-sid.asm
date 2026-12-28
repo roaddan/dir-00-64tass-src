@@ -121,7 +121,7 @@ sid_v1off      .block
                php
                pha
                lda #%00010000
-               sta vcreg1
+               sta sidvcreg1
                pla
                plp
                rts
@@ -131,7 +131,7 @@ sid_v2off      .block
                php
                pha
                lda #%00010000
-               sta vcreg2
+               sta sidvcreg2
                pla
                plp
                rts
@@ -141,7 +141,7 @@ sid_v3off      .block
                php
                pha
                lda #%00010000
-               sta vcreg3
+               sta sidvcreg3
                pla
                plp
                rts
@@ -151,9 +151,9 @@ sid_alloff      .block
                php
                pha
                lda #%00010000
-               sta vcreg1
-               sta vcreg2
-               sta vcreg3
+               sta sidvcreg1
+               sta sidvcreg2
+               sta sidvcreg3
                pla
                plp
                rts

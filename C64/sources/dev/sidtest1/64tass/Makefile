@@ -22,7 +22,7 @@
 # Le nom de base du fichier principal de votre projet 
 # (sans extension ; .asm est supposé).
 # Cela peut varier d'un projet à l'autre.
-SOURCENAME=mathc64basic
+SOURCENAME=c64audio-003a
 # Emplacement final où les fichiers assemblés doivent être copiés.
 PRGDIR=dir-00-64tass-bin
 # Le chemin d'accès complet au répertoire partagé commun du projet pour des 
@@ -151,21 +151,21 @@ FTPCRTCMD=$(FTPCMDPATH) -e "$(FTPCRTARG)" $(FTPSVRIP)
 # -----------------------------------------------------------------------------
 all: 	$(SOURCENAME).d64	# To compile the source file and crate disk.
 #                       # Pour transférer ... 
-		$(FTPPRGCMD)	# ... le fichier de programme PRG résultant.
-		$(FTPD64CMD)	# ... le fichier disque D64 résultant.
-		$(FTPD81CMD)	# ... le fichier disque D81 résultant.
+#		$(FTPPRGCMD)	# ... le fichier de programme PRG résultant.
+#		$(FTPD64CMD)	# ... le fichier disque D64 résultant.
+#		$(FTPD81CMD)	# ... le fichier disque D81 résultant.
 #		$(FTPASMCMD)	# ... le fichier source ASM.
 #		$(FTPTXTCMD) 	# ... le fichier TXT résultant.
 #		$(FTPCRTCMD)	# ... le fichier de cartouche CRT résultant.
-#		$(VICE) $(AUTOSTART) $(TMPSEP06) & # pour charger vice avec arguments.
+		$(VICE) $(AUTOSTART) $(TMPSEP06) & # pour charger vice avec arguments.
 # Chargement du disque programme
-		/usr/bin/curl -X 'PUT' 'http://ip200/v1/drives/a:mount?image=/Usb0/d-remote/d81/$(SOURCENAME).d81&type=d81&mode=readwrite' -H 'accept: application/json'
-		sleep 3
+#		/usr/bin/curl -X 'PUT' 'http://ip200/v1/drives/a:mount?image=/Usb0/d-remote/d81/$(SOURCENAME).d81&type=d81&mode=readwrite' -H 'accept: application/json'
+#		sleep 2
 # Chargement du disque de données
-		/usr/bin/curl -X 'PUT' 'http://ip200/v1/drives/b:mount?image=/Usb0/d-remote/d81/datadisk.d81&type=d81&mode=readwrite' -H 'accept: application/json'
-		sleep 3
+#		/usr/bin/curl -X 'PUT' 'http://ip200/v1/drives/b:mount?image=/Usb0/d-remote/d81/datadisk.d81&type=d81&mode=readwrite' -H 'accept: application/json'
+#		sleep 2
 # Démarrage du programme.
-		/usr/bin/curl -X 'PUT' 'http://ip200/v1/runners:run_prg?file=/Usb0/d-remote/prg/$(SOURCENAME).prg' -H 'accept: application/json'
+#		/usr/bin/curl -X 'PUT' 'http://ip200/v1/runners:run_prg?file=/Usb0/d-remote/prg/$(SOURCENAME).prg' -H 'accept: application/json'
 # -----------------------------------------------------------------------------
 # Lorsqu'il est appelé avec « make ftp ».
 # ** À l'aide de commentaires, vous pouvez masquer ou activer n'importe quelle action.
@@ -194,19 +194,15 @@ clean:
 
 $(SOURCENAME).d64: $(SOURCENAME).prg
 		$(C1541) -format $(SOURCENAME),0 d64 $(SOURCENAME).d64 -attach $(SOURCENAME).d64 \
-		-write $(SOURCENAME).prg readme \
-#		-write $(SOURCENAME).prg $(SOURCENAME) \
+		-write $(SOURCENAME).prg $(SOURCENAME) \
 		-write $(DBC) dbc \
-		-write $(JBMON64) jbmon64 \
-		-write $(J2TESTER) j2tester
+		-write $(JBMON64) jbmon64
 		cp -f  $(SOURCENAME).d64 $(BASEDIR)/$(PRGDIR)/d64
 		cp -f  $(SOURCENAME).d64 $(OUTDIR)
 		$(C1541) -format $(SOURCENAME),0 d81 $(SOURCENAME).d81 -attach $(SOURCENAME).d81 \
-		-write $(SOURCENAME).prg readme \
-#		-write $(SOURCENAME).prg $(SOURCENAME) \
+		-write $(SOURCENAME).prg $(SOURCENAME) \
 		-write $(DBC) dbc \
-		-write $(JBMON64) jbmon64 \
-		-write $(J2TESTER) j2tester
+		-write $(JBMON64) jbmon64
 		cp -f  $(SOURCENAME).d81 $(BASEDIR)/$(PRGDIR)/d81
 		cp -f  $(SOURCENAME).d81 $(OUTDIR)
 
