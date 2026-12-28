@@ -16,7 +16,7 @@ titre1         .byte $0d,$20,b_rvs_on,b_mauve
 titre2         .byte $20,b_rvs_on,b_mauve
                .text "        Livre: C64 SID AUDIO          "
                .byte b_rvs_off,$0d,$20,b_rvs_on
-               .text "  Exemple #1, page 3, en assembleur.  "
+               .text "   Page 3, Exemple #1, jouer un LA3.  "
                .byte b_rvs_off,$0d,$20,b_rvs_on
                .text "                                      "
                .byte b_rvs_off,$0d,b_black,eot

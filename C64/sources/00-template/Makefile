@@ -157,7 +157,8 @@ all: 	$(SOURCENAME).d64	# To compile the source file and crate disk.
 #		$(FTPASMCMD)	# ... le fichier source ASM.
 #		$(FTPTXTCMD) 	# ... le fichier TXT résultant.
 #		$(FTPCRTCMD)	# ... le fichier de cartouche CRT résultant.
-		killall $(VICE); $(VICE) $(AUTOSTART) $(TMPSEP06) & # pour charger vice avec arguments.
+#     @killall -q $(VICE) ;
+		@$(VICE) -silent $(AUTOSTART) $(TMPSEP06) & # pour charger vice avec arguments.
 # Chargement du disque programme
 #		/usr/bin/curl -X 'PUT' 'http://ip200/v1/drives/a:mount?image=/Usb0/d-remote/d81/$(SOURCENAME).d81&type=d81&mode=readwrite' -H 'accept: application/json'
 #		sleep 2
@@ -224,7 +225,7 @@ $(SOURCENAME).d64: $(SOURCENAME).prg
 
 # Assemblage et distribution des fichiers résultants.
 $(SOURCENAME).prg: $(SOURCENAME).asm $(DEPENDANCES)
-		$(TASS) -C -m -a -I $(LIBDIR) -i $(SOURCENAME).asm -L $(SOURCENAME).txt -o $(SOURCENAME).prg
+		$(TASS) -q -C -m -a -I $(LIBDIR) -i $(SOURCENAME).asm -L $(SOURCENAME).txt -o $(SOURCENAME).prg
 		@cp -f  $(SOURCENAME).prg $(UTILSDIR)
 		@cp -f  $(SOURCENAME).prg $(BASEDIR)/$(PRGDIR)/prg
 		@cp -f  $(SOURCENAME).prg $(OUTDIR)
