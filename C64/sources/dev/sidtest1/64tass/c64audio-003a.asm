@@ -4,7 +4,7 @@
 ; Exempla page 3 ..: 
 ; Système..........: Commodore 64 et 64c.
 ; Programmeur......: Daniel Lafrance.
-; Date de création.: décembre 28 2026.bb
+; Date de création.: décembre 28 2026. bb
 ;-----------------------------------------------------------------------------
 
 ;-----------------------------------------------------------------------------
@@ -31,8 +31,9 @@ main           .block
                ;-----------------------------------------------------------------
                ; Affiche le bonjour
                ;-----------------------------------------------------------------
-               #print      titre
-               #print      startcmd
+               #print      titre1
+               #print      titre2
+               #print_xy   4,25,startcmd
                ;-----------------------------------------------------------------
                ; L'appel du programme ci-dessoous.
                ;-----------------------------------------------------------------
@@ -40,9 +41,9 @@ main           .block
                jsr   sid_clear
                lda   #15
                sta   sidsigvol
-               lda   #<do2
+               lda   #<la4
                sta   sidfrelo1
-               lda   #>do2
+               lda   #>la4
                sta   sidfrehi1
                lda   #$00
                sta   sidatdcy1
