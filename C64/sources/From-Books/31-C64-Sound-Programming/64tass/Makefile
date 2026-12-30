@@ -22,7 +22,7 @@
 # Le nom de base du fichier principal de votre projet 
 # (sans extension ; .asm est supposé).
 # Cela peut varier d'un projet à l'autre.
-SOURCENAME=template
+SOURCENAME=c64soundprg
 # Emplacement final où les fichiers assemblés doivent être copiés.
 PRGDIR=dir-00-64tass-bin
 # Le chemin d'accès complet au répertoire partagé commun du projet pour des 
@@ -85,10 +85,10 @@ V20MKASM=-9 $(BASEDIR)/dir-00-64tass-src/V20/utils/V20MikroAsmbler.d64
 # Chemin vers les programmes utilitaires que vous voulez copier sur les disques
 # ... destination.
 UTILSDIR=$(BASEDIR)/dir-00-64tass-src/C64/utils
-DBC=$(UTILSDIR)/dbc
-JBMON64=$(UTILSDIR)/jbmon
+DBC=$(UTILSDIR)/prg/dbc
+JBMON64=$(UTILSDIR)/prg/jbmon
 #CHAREDIT=charedit-fr.prg
-J2TESTER=$(UTILSDIR)/j2tester
+J2TESTER=$(UTILSDIR)/prg/j2tester
 #
 #-------------------------------------------------------------------------------
 # Quelques autres variables, simplement pour réduire la longueur des lignes de 
