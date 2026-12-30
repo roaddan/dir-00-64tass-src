@@ -20,7 +20,7 @@ titre2         .byte $20,b_rvs_on,b_mauve
                .byte b_rvs_off,$0d,$20,b_rvs_on
                .text "    Livre: C64 SID AUDIO (c) 2026.    "
                .byte b_rvs_off,$0d,$20,b_rvs_on
-               .text " Page 3, Exem. #1: Jouer un LA5 NTSC. "
+               .text "  Page 3, Exem. #1: Jouer LA #4 NTSC. "
                .byte b_rvs_off,$0d,$20,b_rvs_on
                .text "                                      "
                .byte b_rvs_off,$0d,$0d,$0d,b_black,eot

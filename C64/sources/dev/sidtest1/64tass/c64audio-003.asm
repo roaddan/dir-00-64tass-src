@@ -1,5 +1,5 @@
 ;-----------------------------------------------------------------------------
-; Fichier..........: c64audio-003a.asm
+; Fichier..........: c64audio-003.asm
 ; Livre............: C64 SID Audio
 ; Exempla page 3 ..: 
 ; Système..........: Commodore 64 et 64c.
@@ -41,9 +41,9 @@ main           .block
                jsr   sid_clear
                lda   #1
                sta   sidsigvol
-               lda   #<la5
+               lda   #<la4
                sta   sidfrelo1
-               lda   #>la5
+               lda   #>la4
                sta   sidfrehi1
                lda   #$00
                sta   sidatdcy1
