@@ -1,8 +1,10 @@
 ;-----------------------------------------------------------------------------
 ; Projet...........: Étude du sid 
 ; Fichier..........: c64SoundPrg.asm
-; Livre............: Commodore 64 SOUND Programming
-; Exempla....... ..: 
+; Livre............: Commodore 64 SOUND Programming (269 pages)
+; Auteur...........: Gareth Jones
+; ISBN.............: 
+; Exemple..........: 
 ; Système..........: Commodore 64 et 64c.
 ; Programmeur......: Daniel Lafrance.
 ; Date de création.: 30 Décembre 2026.
@@ -29,30 +31,26 @@ main           .block
                sta   carcol         ; ... les caractères.
                lda   #147           ; 147 = Effacement d'éctan.
                jsr   $ffd2          ; On efface l'écran
-               ;-----------------------------------------------------------------
-               ; Affiche le bonjour
-               ;-----------------------------------------------------------------
                #print      titre1
                #print      titre2
                #print_xy   4,12,startcmd
-               ;-----------------------------------------------------------------
-               ; L'appel du programme ci-dessoous.
-               ;-----------------------------------------------------------------
-               ;sei
                jsr   sid_clear
+;               lda   #%11111111
+;               sta   sidpwlo1
+;               lda   #%00000111
+;               sta   sidpwhi1
                lda   #<la4
                sta   sidfrelo1
                lda   #>la4
                sta   sidfrehi1
-               lda   #$24
+               lda   #%00111010     ; Attack/Decay
                sta   sidatdcy1
-               lda   #$a2
+               lda   #%00000000     ; Sustain/Release
                sta   sidsurel1
-               lda   #sidtriangle | sidgate | sidring
+               lda   #sidsawtooth | sidgate
                sta   sidvcreg1
                lda   #15
                sta   sidsigvol
-               ;cli
 now            jsr   kstop
                bne   now
                jsr   sid_clear
