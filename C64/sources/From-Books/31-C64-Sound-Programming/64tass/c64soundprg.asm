@@ -40,21 +40,21 @@ main           .block
                ;-----------------------------------------------------------------
                ;sei
                jsr   sid_clear
-               lda   #1
-               sta   sidsigvol
                lda   #<la4
                sta   sidfrelo1
                lda   #>la4
                sta   sidfrehi1
-               lda   #$00
+               lda   #$24
                sta   sidatdcy1
-               lda   #$f0
+               lda   #$a2
                sta   sidsurel1
-               lda   #sidsawtooth | sidgate
+               lda   #sidtriangle | sidgate | sidring
                sta   sidvcreg1
+               lda   #15
+               sta   sidsigvol
                ;cli
-again          jsr   kstop
-               bne   again
+now            jsr   kstop
+               bne   now
                jsr   sid_clear
                ;-----------------------------------------------------------------
                ; Prépare le retour à basic.
