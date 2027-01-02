@@ -194,13 +194,13 @@ clean:
 # Le disque sera nommé d'après le fichier source.
 $(SOURCENAME).d64: $(SOURCENAME).prg
 		@if [ -e $(SOURCENAME).d64 ]; then \
-			echo "Mise à four de $(SOURCENAME).prg";\
-			$(C1541) -attach $(SOURCENAME).d64 \
+			echo "Mise à four de $(SOURCENAME).prg sur $(SOURCENAME).d64";\
+			$(C1541) -silent -attach $(SOURCENAME).d64 \
 			-delete $(SOURCENAME) \
 			-write $(SOURCENAME).prg $(SOURCENAME);\
 		else \
 			echo "Creation de  $(SOURCENAME).d64";\
-			$(C1541) -format $(SOURCENAME),0 d64 $(SOURCENAME).d64 -attach $(SOURCENAME).d64 \
+			$(C1541) -silent -format $(SOURCENAME),0 d64 $(SOURCENAME).d64 -attach $(SOURCENAME).d64 \
 			-write $(SOURCENAME).prg $(SOURCENAME) \
 			-write $(DBC) dbc \
 			-write $(JBMON64) jbmon64 ;\
@@ -209,13 +209,13 @@ $(SOURCENAME).d64: $(SOURCENAME).prg
 		@cp -f  $(SOURCENAME).d64 $(OUTDIR)
 
 		@if [ -e $(SOURCENAME).d81 ]; then \
-			echo "Mise à four de $(SOURCENAME).prg"; \
-			$(C1541) -attach $(SOURCENAME).d81 \
+			echo "Mise à four de $(SOURCENAME).prg sur $(SOURCENAME).d81"; \
+			$(C1541) -silent -attach $(SOURCENAME).d81 \
 			-delete $(SOURCENAME) \
 			-write $(SOURCENAME).prg $(SOURCENAME); \
 		else \
 			echo "Creation de  $(SOURCENAME).d81"; \
-			$(C1541) -format $(SOURCENAME),0 d81 $(SOURCENAME).d81 -attach $(SOURCENAME).d81 \
+			$(C1541) -silent -format $(SOURCENAME),0 d81 $(SOURCENAME).d81 -attach $(SOURCENAME).d81 \
 			-write $(SOURCENAME).prg $(SOURCENAME) \
 			-write $(DBC) dbc \
 			-write $(JBMON64) jbmon64; \

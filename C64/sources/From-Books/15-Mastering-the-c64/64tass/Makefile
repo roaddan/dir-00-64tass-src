@@ -22,7 +22,7 @@
 # Le nom de base du fichier principal de votre projet 
 # (sans extension ; .asm est supposé).
 # Cela peut varier d'un projet à l'autre.
-SOURCENAME=mathc64basic
+SOURCENAME=ex-basic
 # Emplacement final où les fichiers assemblés doivent être copiés.
 PRGDIR=dir-00-64tass-bin
 # Le chemin d'accès complet au répertoire partagé commun du projet pour des 
@@ -85,10 +85,10 @@ V20MKASM=-9 $(BASEDIR)/dir-00-64tass-src/V20/utils/V20MikroAsmbler.d64
 # Chemin vers les programmes utilitaires que vous voulez copier sur les disques
 # ... destination.
 UTILSDIR=$(BASEDIR)/dir-00-64tass-src/C64/utils
-DBC=$(UTILSDIR)/dbc
-JBMON64=$(UTILSDIR)/jbmon
+DBC=$(UTILSDIR)/prg/dbc
+JBMON64=$(UTILSDIR)/prg/jbmon
 #CHAREDIT=charedit-fr.prg
-J2TESTER=$(UTILSDIR)/j2tester
+J2TESTER=$(UTILSDIR)/prg/j2tester
 #
 #-------------------------------------------------------------------------------
 # Quelques autres variables, simplement pour réduire la longueur des lignes de 
@@ -102,7 +102,7 @@ OUTDIR=$(OUTDIRC64)
 
 # Les paramètres de démarrage automatique de Vice.
 #AUTOSTART=-autostart $(BASEDIR)/$(PRGDIR)/d64/$(SOURCENAME).d64:$(SOURCENAME)
-AUTOSTART=-autostart $(BASEDIR)/$(PRGDIR)/d81/$(SOURCENAME).d81:$(SOURCENAME)
+AUTOSTART=-autostart $(BASEDIR)/$(PRGDIR)/d64/$(SOURCENAME).d64:$(SOURCENAME)
 # -----------------------------------------------------------------------------
 # ------------------ S E C T I O N   O P T I O N N E L L E --------------------
 # -----------------------------------------------------------------------------
@@ -151,31 +151,31 @@ FTPCRTCMD=$(FTPCMDPATH) -e "$(FTPCRTARG)" $(FTPSVRIP)
 # -----------------------------------------------------------------------------
 all: 	$(SOURCENAME).d64	# To compile the source file and crate disk.
 #                       # Pour transférer ... 
-		$(FTPPRGCMD)	# ... le fichier de programme PRG résultant.
-		$(FTPD64CMD)	# ... le fichier disque D64 résultant.
-		$(FTPD81CMD)	# ... le fichier disque D81 résultant.
+#		$(FTPPRGCMD)	# ... le fichier de programme PRG résultant.
+#		$(FTPD64CMD)	# ... le fichier disque D64 résultant.
+#		$(FTPD81CMD)	# ... le fichier disque D81 résultant.
 #		$(FTPASMCMD)	# ... le fichier source ASM.
 #		$(FTPTXTCMD) 	# ... le fichier TXT résultant.
 #		$(FTPCRTCMD)	# ... le fichier de cartouche CRT résultant.
-#		$(VICE) $(AUTOSTART) $(TMPSEP06) & # pour charger vice avec arguments.
+		$(VICE) $(AUTOSTART) $(TMPSEP06) & # pour charger vice avec arguments.
 # Chargement du disque programme
-		/usr/bin/curl -X 'PUT' 'http://ip200/v1/drives/a:mount?image=/Usb0/d-remote/d81/$(SOURCENAME).d81&type=d81&mode=readwrite' -H 'accept: application/json'
-		sleep 3
+#		/usr/bin/curl -X 'PUT' 'http://ip200/v1/drives/a:mount?image=/Usb0/d-remote/d81/$(SOURCENAME).d81&type=d81&mode=readwrite' -H 'accept: application/json'
+#		sleep 3
 # Chargement du disque de données
-		/usr/bin/curl -X 'PUT' 'http://ip200/v1/drives/b:mount?image=/Usb0/d-remote/d81/datadisk.d81&type=d81&mode=readwrite' -H 'accept: application/json'
-		sleep 3
+#		/usr/bin/curl -X 'PUT' 'http://ip200/v1/drives/b:mount?image=/Usb0/d-remote/d81/datadisk.d81&type=d81&mode=readwrite' -H 'accept: application/json'
+#		sleep 3
 # Démarrage du programme.
-		/usr/bin/curl -X 'PUT' 'http://ip200/v1/runners:run_prg?file=/Usb0/d-remote/prg/$(SOURCENAME).prg' -H 'accept: application/json'
+#		/usr/bin/curl -X 'PUT' 'http://ip200/v1/runners:run_prg?file=/Usb0/d-remote/prg/$(SOURCENAME).prg' -H 'accept: application/json'
 # -----------------------------------------------------------------------------
 # Lorsqu'il est appelé avec « make ftp ».
 # ** À l'aide de commentaires, vous pouvez masquer ou activer n'importe quelle action.
 ftp:
 #                       # Pour transférer ... 
-		$(FTPPRGCMD)	# ... le fichier de programme PRG résultant.
-		$(FTPD64CMD)	# ... le fichier disque D64 résultant.
-		$(FTPD81CMD)	# ... le fichier disque D81 résultant.
-		$(FTPASMCMD)	# ... le fichier source ASM.
-		$(FTPTXTCMD) 	# ... le fichier TXT résultant.
+#		$(FTPPRGCMD)	# ... le fichier de programme PRG résultant.
+#		$(FTPD64CMD)	# ... le fichier disque D64 résultant.
+#		$(FTPD81CMD)	# ... le fichier disque D81 résultant.
+#		$(FTPASMCMD)	# ... le fichier source ASM.
+#		$(FTPTXTCMD) 	# ... le fichier TXT résultant.
 #		$(FTPCRTCMD)	# ... le fichier de cartouche CRT résultant.
 
 # -----------------------------------------------------------------------------
@@ -193,22 +193,35 @@ clean:
 # Le disque sera nommé d'après le fichier source.
 
 $(SOURCENAME).d64: $(SOURCENAME).prg
-		$(C1541) -format $(SOURCENAME),0 d64 $(SOURCENAME).d64 -attach $(SOURCENAME).d64 \
-		-write $(SOURCENAME).prg readme \
-#		-write $(SOURCENAME).prg $(SOURCENAME) \
-		-write $(DBC) dbc \
-		-write $(JBMON64) jbmon64 \
-		-write $(J2TESTER) j2tester
-		cp -f  $(SOURCENAME).d64 $(BASEDIR)/$(PRGDIR)/d64
-		cp -f  $(SOURCENAME).d64 $(OUTDIR)
-		$(C1541) -format $(SOURCENAME),0 d81 $(SOURCENAME).d81 -attach $(SOURCENAME).d81 \
-		-write $(SOURCENAME).prg readme \
-#		-write $(SOURCENAME).prg $(SOURCENAME) \
-		-write $(DBC) dbc \
-		-write $(JBMON64) jbmon64 \
-		-write $(J2TESTER) j2tester
-		cp -f  $(SOURCENAME).d81 $(BASEDIR)/$(PRGDIR)/d81
-		cp -f  $(SOURCENAME).d81 $(OUTDIR)
+		@if [ -e $(SOURCENAME).d64 ]; then \
+			echo "Mise à four de $(SOURCENAME).prg sur $(SOURCENAME).d64";\
+			$(C1541) -silent -attach $(SOURCENAME).d64 \
+			-delete $(SOURCENAME) \
+			-write $(SOURCENAME).prg $(SOURCENAME);\
+		else \
+			echo "Creation de  $(SOURCENAME).d64";\
+			$(C1541) -silent -format $(SOURCENAME),0 d64 $(SOURCENAME).d64 -attach $(SOURCENAME).d64 \
+			-write $(SOURCENAME).prg $(SOURCENAME) \
+			-write $(DBC) dbc \
+			-write $(JBMON64) jbmon64 ;\
+		fi
+		@cp -f  $(SOURCENAME).d64 $(BASEDIR)/$(PRGDIR)/d64
+		@cp -f  $(SOURCENAME).d64 $(OUTDIR)
+
+		@if [ -e $(SOURCENAME).d81 ]; then \
+			echo "Mise à four de $(SOURCENAME).prg sur $(SOURCENAME).d81"; \
+			$(C1541) -silent -attach $(SOURCENAME).d81 \
+			-delete $(SOURCENAME) \
+			-write $(SOURCENAME).prg $(SOURCENAME); \
+		else \
+			echo "Creation de  $(SOURCENAME).d81"; \
+			$(C1541) -silent -format $(SOURCENAME),0 d81 $(SOURCENAME).d81 -attach $(SOURCENAME).d81 \
+			-write $(SOURCENAME).prg $(SOURCENAME) \
+			-write $(DBC) dbc \
+			-write $(JBMON64) jbmon64; \
+		fi 
+		@cp -f  $(SOURCENAME).d81 $(BASEDIR)/$(PRGDIR)/d81
+		@cp -f  $(SOURCENAME).d81 $(OUTDIR)
 
 # Assemblage et distribution des fichiers résultants.
 $(SOURCENAME).prg: $(SOURCENAME).asm $(DEPENDANCES)
