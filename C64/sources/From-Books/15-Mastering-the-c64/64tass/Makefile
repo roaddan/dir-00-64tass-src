@@ -22,7 +22,8 @@
 # Le nom de base du fichier principal de votre projet 
 # (sans extension ; .asm est supposé).
 # Cela peut varier d'un projet à l'autre.
-SOURCENAME=ex-basic
+SOURCENAME=ex-asm
+#SOURCENAME=ex-asm
 # Emplacement final où les fichiers assemblés doivent être copiés.
 PRGDIR=dir-00-64tass-bin
 # Le chemin d'accès complet au répertoire partagé commun du projet pour des 
@@ -102,7 +103,7 @@ OUTDIR=$(OUTDIRC64)
 
 # Les paramètres de démarrage automatique de Vice.
 #AUTOSTART=-autostart $(BASEDIR)/$(PRGDIR)/d64/$(SOURCENAME).d64:$(SOURCENAME)
-AUTOSTART=-autostart $(BASEDIR)/$(PRGDIR)/d64/$(SOURCENAME).d64:$(SOURCENAME)
+AUTOSTART=-autostart $(BASEDIR)/$(PRGDIR)/d81/$(SOURCENAME).d81:$(SOURCENAME)
 # -----------------------------------------------------------------------------
 # ------------------ S E C T I O N   O P T I O N N E L L E --------------------
 # -----------------------------------------------------------------------------
@@ -196,11 +197,13 @@ $(SOURCENAME).d64: $(SOURCENAME).prg
 		@if [ -e $(SOURCENAME).d64 ]; then \
 			echo "Mise à four de $(SOURCENAME).prg sur $(SOURCENAME).d64";\
 			$(C1541) -silent -attach $(SOURCENAME).d64 \
+			-validate \
 			-delete $(SOURCENAME) \
 			-write $(SOURCENAME).prg $(SOURCENAME);\
 		else \
 			echo "Creation de  $(SOURCENAME).d64";\
 			$(C1541) -silent -format $(SOURCENAME),0 d64 $(SOURCENAME).d64 -attach $(SOURCENAME).d64 \
+			-validate \
 			-write $(SOURCENAME).prg $(SOURCENAME) \
 			-write $(DBC) dbc \
 			-write $(JBMON64) jbmon64 ;\
@@ -211,11 +214,13 @@ $(SOURCENAME).d64: $(SOURCENAME).prg
 		@if [ -e $(SOURCENAME).d81 ]; then \
 			echo "Mise à four de $(SOURCENAME).prg sur $(SOURCENAME).d81"; \
 			$(C1541) -silent -attach $(SOURCENAME).d81 \
+			-validate \
 			-delete $(SOURCENAME) \
 			-write $(SOURCENAME).prg $(SOURCENAME); \
 		else \
 			echo "Creation de  $(SOURCENAME).d81"; \
 			$(C1541) -silent -format $(SOURCENAME),0 d81 $(SOURCENAME).d81 -attach $(SOURCENAME).d81 \
+			-validate \
 			-write $(SOURCENAME).prg $(SOURCENAME) \
 			-write $(DBC) dbc \
 			-write $(JBMON64) jbmon64; \

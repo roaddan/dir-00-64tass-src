@@ -10,6 +10,18 @@
 ; 2027-01-01 - Ajout et francisation des commentaires.
 ;-----------------------------------------------------------------------------
 eot            =     0
+entetel01      .byte bwhite
+               .null "Ce disque contient les differents"
+entetel02a     .byte bwhite
+               .null "exemples et exercices assembleur"
+entetel02b     .byte bwhite
+               .null "exemples et exercices basic"
+entetel03      .byte bwhite
+               .null "proposees dans le livre :"         
+ligne          .byte bltgreen
+               .null "--------------------------------------"
+
+
 titre          .byte bwhite
                .text "Titre.: "
                .byte bcyan 

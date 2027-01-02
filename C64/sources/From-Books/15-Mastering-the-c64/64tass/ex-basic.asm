@@ -3,7 +3,7 @@
 ; Fichier..: ex-basic.asm
 ; Auteur...: Daniel Lafrance
 ; Version..: 0.1.2
-; Révision.: 20270101-000001
+; Révision.: 20270101-000004
 ;-----------------------------------------------------------------------------
 ; Historique des révisions:
 ; --------------------------
@@ -18,10 +18,16 @@ version  = "20270101"
 main           .block
                #tolower
                jsr   cls
-               #print_xy 3,21,titre
-               #print_xy 3,22,auteur
-               #print_xy 3,23,edition
-               #print_xy 3,24,pages
+
+               #print_xy 2,17,entetel01
+               #print_xy 2,18,entetel02b
+               #print_xy 2,19,entetel03   
+               #print_xy 1,20,ligne   
+
+               #print_xy 2,21,titre
+               #print_xy 2,22,auteur
+               #print_xy 2,23,edition
+               #print_xy 2,24,pages
                #outcar homekey
                jsr   b_new
                rts
